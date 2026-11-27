@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('order_id')->constrained('orders')->onDelete('cascade');
             $table->foreignId('bank_account_id')->nullable()->constrained('bank_accounts')->onDelete('set null');
             $table->string('payment_code', 50)->unique();
-            $table->enum('method', ['bank_transfer'])->default('bank_transfer');
+            $table->string('method', 50)->default('bank_transfer');
             $table->string('sender_name', 100)->nullable();
             $table->string('sender_bank', 100)->nullable();
             $table->decimal('amount', 15, 2)->default(0);

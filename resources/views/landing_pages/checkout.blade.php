@@ -322,33 +322,31 @@
 
                         <div class="space-y-3" id="payment-options-container">
                             
-                            <!-- QRIS DOKU Payment Gateway (Otomatis & Langsung Muncul QR) -->
+                            <!-- QRIS Baiyar Payment Gateway (Resmi & Otomatis) -->
                             <label class="payment-card block border-2 border-kopi-accent bg-kopi-cream/40 rounded-xl p-4 cursor-pointer hover:border-kopi-accent transition-all">
-                                <input type="radio" name="payment_method" value="qris" checked onchange="handlePaymentChange(this)" class="sr-only">
+                                <input type="radio" name="payment_method" value="baiyar_qris" checked onchange="handlePaymentChange(this)" class="sr-only">
                                 <div class="flex items-start gap-3.5">
-                                    <div class="w-10 h-10 rounded-lg bg-red-600 text-white flex items-center justify-center text-lg flex-shrink-0 shadow-sm">
+                                    <div class="w-10 h-10 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-lg flex-shrink-0 shadow-sm">
                                         <i class="fa-solid fa-qrcode"></i>
                                     </div>
                                     <div class="flex-1">
                                         <div class="flex items-center justify-between">
                                             <div class="flex items-center gap-2">
-                                                <span class="font-bold text-sm text-kopi-dark">QRIS (DOKU Payment Gateway)</span>
-                                                <span class="text-[10px] font-bold bg-red-600 text-white px-2 py-0.5 rounded tracking-wider">QRIS</span>
+                                                <span class="font-bold text-sm text-kopi-dark">QRIS (Baiyar Payment Gateway)</span>
+                                                <span class="text-[10px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded tracking-wider">BAIYAR QRIS</span>
                                             </div>
                                             <span class="text-xs font-semibold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                                                <i class="fa-solid fa-bolt text-[10px]"></i> QR Langsung Muncul
+                                                <i class="fa-solid fa-bolt text-[10px]"></i> Verifikasi Otomatis
                                             </span>
                                         </div>
                                         <p class="text-xs text-stone-600 mt-1">
-                                            Scan langsung dari <strong>BCA Mobile, Livin' Mandiri, BRImo, BNI, GoPay, OVO, DANA, ShopeePay</strong>. Kode QRIS langsung tampil di layar pesanan Anda <em>(tanpa perlu buka/install aplikasi DOKU)</em>.
+                                            Scan instan dari <strong>BCA Mobile, Livin' Mandiri, BRImo, BNI, GoPay, OVO, DANA, ShopeePay</strong>. Kode QRIS langsung tampil di layar pesanan Anda.
                                         </p>
                                         <div class="flex flex-wrap items-center gap-1.5 mt-2.5 pt-2 border-t border-stone-200/60 text-[11px] text-stone-600">
                                             <span class="bg-white px-2 py-0.5 rounded border border-stone-200 font-medium">BCA Mobile</span>
                                             <span class="bg-white px-2 py-0.5 rounded border border-stone-200 font-medium">Livin Mandiri</span>
                                             <span class="bg-white px-2 py-0.5 rounded border border-stone-200 font-medium">BRImo</span>
-                                            <span class="bg-white px-2 py-0.5 rounded border border-stone-200 font-medium">BNI Mobile</span>
                                             <span class="bg-white px-2 py-0.5 rounded border border-stone-200 font-medium">GoPay</span>
-                                            <span class="bg-white px-2 py-0.5 rounded border border-stone-200 font-medium">OVO</span>
                                             <span class="bg-white px-2 py-0.5 rounded border border-stone-200 font-medium">DANA</span>
                                             <span class="bg-white px-2 py-0.5 rounded border border-stone-200 font-medium">ShopeePay</span>
                                         </div>
@@ -356,22 +354,28 @@
                                 </div>
                             </label>
 
-                            <!-- Virtual Account DOKU -->
+                            <!-- Virtual Account Baiyar Payment Gateway -->
                             <label class="payment-card block border-2 border-kopi-border rounded-xl p-4 cursor-pointer hover:border-kopi-accent transition-all">
-                                <input type="radio" name="payment_method" value="doku_va" onchange="handlePaymentChange(this)" class="sr-only">
+                                <input type="radio" name="payment_method" value="baiyar_va_bca" onchange="handlePaymentChange(this)" class="sr-only">
                                 <div class="flex items-start gap-3.5">
-                                    <div class="w-10 h-10 rounded-lg bg-white border border-kopi-border flex items-center justify-center text-kopi-accent text-lg flex-shrink-0">
-                                        <i class="fa-solid fa-credit-card"></i>
+                                    <div class="w-10 h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center text-lg flex-shrink-0 shadow-sm">
+                                        <i class="fa-solid fa-building-columns"></i>
                                     </div>
                                     <div class="flex-1">
                                         <div class="flex items-center justify-between">
-                                            <span class="font-bold text-sm text-kopi-dark">Virtual Account Bank (DOKU)</span>
-                                            <span class="text-xs font-semibold bg-stone-100 text-stone-700 px-2 py-0.5 rounded-full">Otomatis</span>
+                                            <div class="flex items-center gap-2">
+                                                <span class="font-bold text-sm text-kopi-dark">Virtual Account Bank (Baiyar)</span>
+                                                <span class="text-[10px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded tracking-wider">VA OTOMATIS</span>
+                                            </div>
+                                            <span class="text-xs font-semibold bg-blue-100 text-blue-700 px-2.5 py-0.5 rounded-full">BCA / Mandiri / BRI</span>
                                         </div>
-                                        <p class="text-xs text-stone-500 mt-0.5">BCA Virtual Account, Mandiri, BRI, BNI, Permata.</p>
+                                        <p class="text-xs text-stone-600 mt-1">
+                                            Nomor rekening Virtual Account instan dengan verifikasi otomatis realtime oleh Baiyar.
+                                        </p>
                                     </div>
                                 </div>
                             </label>
+
 
                             <!-- Transfer Bank Manual -->
                             <label class="payment-card block border-2 border-kopi-border rounded-xl p-4 cursor-pointer hover:border-kopi-accent transition-all">

@@ -27,6 +27,11 @@ class order extends Model
         'total',
         'payment_method',
         'payment_url',
+        'baiyar_payment_id',
+        'baiyar_instruction',
+        'baiyar_qr_content',
+        'baiyar_va_number',
+        'baiyar_status',
         'shipping_method',
         'status',
         'payment_status',
@@ -40,6 +45,7 @@ class order extends Model
     ];
 
     protected $casts = [
+        'baiyar_instruction' => 'array',
         'paid_at' => 'datetime',
         'shipped_at' => 'datetime',
         'cancelled_at' => 'datetime',

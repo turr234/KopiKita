@@ -33,10 +33,10 @@ class HomeController extends Controller
         }
 
         $totalOrders = order::count();
-        $totalRevenue = order::where('payment_status', 'paid')->sum('total');
-        if ($totalRevenue == 0) {
-            $totalRevenue = order::where('status', '!=', 'cancelled')->sum('total');
-        }
+        $hasPaidOrders = order::where('payment_status', 'paid')->exists();
+        $totalRevenue = $hasPaidOrders 
+            ? order::where('payment_status', 'paid')->sum('total')
+            : order::where('status', '!=', 'cancelled')->sum('total');
 
         $pendingOrders = order::where('status', 'pending')->count();
         $processingOrders = order::where('status', 'processing')->count();
@@ -56,10 +56,14 @@ class HomeController extends Controller
             $date = now()->subMonths($i);
             $chartMonths[] = $date->translatedFormat('M Y');
 
-            $rev = order::whereYear('created_at', $date->year)
-                ->whereMonth('created_at', $date->month)
-                ->where('status', '!=', 'cancelled')
-                ->sum('total');
+            $revQuery = order::whereYear('created_at', $date->year)
+                ->whereMonth('created_at', $date->month);
+
+            if ($hasPaidOrders) {
+                $rev = $revQuery->where('payment_status', 'paid')->sum('total');
+            } else {
+                $rev = $revQuery->where('status', '!=', 'cancelled')->sum('total');
+            }
 
             $chartRevenue[] = (int) $rev;
         }

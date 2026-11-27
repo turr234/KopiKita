@@ -40,17 +40,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     // -----------------------------------------------------------------
-    // 2. Revenue Chart (Vertical Bar Chart - Real-Time dari Database)
+    // 2. Revenue Chart (Smooth Area Gradient Chart - Real-Time dari Database)
     // -----------------------------------------------------------------
     const revenueChartEl = document.querySelector('#revenue-chart');
     if (revenueChartEl) {
         const liveData = window.kopiKitaDashboardData || null;
         const chartCategories = (liveData && liveData.months && liveData.months.length > 0)
             ? liveData.months
-            : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
+            : ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
         const chartRevenue = (liveData && liveData.revenue && liveData.revenue.length > 0)
             ? liveData.revenue
-            : [44, 55, 41, 67, 52, 70, 61, 85];
+            : [0, 0, 0, 0, 0, 0];
 
         const revenueChartOptions = {
             series: [
@@ -60,9 +60,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             ],
             chart: {
-                type: 'bar',
-                height: 220,
-                stacked: false,
+                type: 'area',
+                height: 240,
                 toolbar: {
                     show: false
                 },
@@ -71,34 +70,34 @@ document.addEventListener('DOMContentLoaded', function () {
                 },
                 fontFamily: 'Plus Jakarta Sans, sans-serif'
             },
-            colors: ['#072F1F'], // Dark Forest Green khas KopiKita
-            states: {
-                hover: {
-                    filter: {
-                        type: 'none'
-                    }
+            colors: ['#C68B59'], // Signature Kopi Accent (Warm Caramel Bronze)
+            fill: {
+                type: 'gradient',
+                gradient: {
+                    shadeIntensity: 1,
+                    opacityFrom: 0.45,
+                    opacityTo: 0.05,
+                    stops: [0, 90, 100]
                 }
             },
-            plotOptions: {
-                bar: {
-                    horizontal: false,
-                    columnWidth: '40%',
-                    borderRadius: 4
-                },
+            stroke: {
+                curve: 'smooth',
+                width: 3
+            },
+            markers: {
+                size: 4,
+                colors: ['#C68B59'],
+                strokeColors: '#FFFFFF',
+                strokeWidth: 2,
+                hover: {
+                    size: 6
+                }
             },
             dataLabels: {
                 enabled: false
             },
-            stroke: {
-                show: true,
-                width: 2,
-                colors: ['transparent']
-            },
-            legend: {
-                show: false
-            },
             grid: {
-                borderColor: '#E9EFEF',
+                borderColor: '#EADBCE',
                 strokeDashArray: 4,
                 yaxis: {
                     lines: {
@@ -112,18 +111,18 @@ document.addEventListener('DOMContentLoaded', function () {
                 },
                 padding: {
                     top: 0,
-                    right: 0,
+                    right: 10,
                     bottom: 0,
-                    left: 0
+                    left: 10
                 }
             },
             xaxis: {
                 categories: chartCategories,
                 labels: {
                     style: {
-                        colors: '#6C7E75',
+                        colors: '#7D6E68',
                         fontSize: '11px',
-                        fontWeight: 500
+                        fontWeight: 600
                     }
                 },
                 axisBorder: {
@@ -134,23 +133,23 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             },
             yaxis: {
+                min: 0,
+                forceNiceScale: true,
                 labels: {
                     formatter: function (val) {
                         if (val >= 1000000) {
-                            return (val / 1000000).toFixed(1) + ' jt';
+                            return 'Rp ' + (val / 1000000).toFixed(1) + ' jt';
                         } else if (val >= 1000) {
-                            return (val / 1000).toFixed(0) + ' rb';
+                            return 'Rp ' + (val / 1000).toFixed(0) + ' rb';
                         }
-                        return val;
+                        return 'Rp ' + val;
                     },
                     style: {
-                        colors: '#6C7E75',
-                        fontSize: '10px'
+                        colors: '#7D6E68',
+                        fontSize: '10px',
+                        fontWeight: 500
                     }
                 }
-            },
-            fill: {
-                opacity: 1
             },
             tooltip: {
                 y: {
@@ -174,7 +173,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const liveData = window.kopiKitaDashboardData || null;
         let rawStatusSeries = (liveData && liveData.orderStatusSeries)
             ? liveData.orderStatusSeries
-            : [68, 23, 16];
+            : [0, 0, 0];
 
         // Jika semua status bernilai 0 (toko baru), beri visualisasi default
         const totalActualOrders = rawStatusSeries.reduce((a, b) => a + b, 0);
@@ -188,7 +187,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 fontFamily: 'Plus Jakarta Sans, sans-serif'
             },
             labels: ['Selesai', 'Diproses', 'Pending'],
-            colors: ['#B4F105', '#051C12', '#F97316'], // Lime (Selesai), Forest Dark (Diproses), Orange (Pending)
+            colors: ['#10B981', '#C68B59', '#F59E0B'], // Selesai (Emerald), Diproses (Caramel), Pending (Amber)
             states: {
                 hover: {
                     filter: {
@@ -213,14 +212,14 @@ document.addEventListener('DOMContentLoaded', function () {
                                 show: true,
                                 fontSize: '12px',
                                 fontWeight: 500,
-                                color: '#6C7E75',
+                                color: '#7D6E68',
                                 offsetY: -8
                             },
                             value: {
                                 show: true,
                                 fontSize: '24px',
                                 fontWeight: 800,
-                                color: '#0B130F',
+                                color: '#2B1A14',
                                 offsetY: 8,
                                 formatter: function (val) {
                                     return val + " Order";
@@ -228,10 +227,11 @@ document.addEventListener('DOMContentLoaded', function () {
                             },
                             total: {
                                 show: true,
+                                showAlways: true,
                                 label: 'Total Pesanan',
                                 fontSize: '11px',
-                                fontWeight: 500,
-                                color: '#6C7E75',
+                                fontWeight: 600,
+                                color: '#7D6E68',
                                 formatter: function (w) {
                                     return totalActualOrders + ' Pesanan';
                                 }
@@ -301,8 +301,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const returnSparkOptions = {
         series: [{
-            name: 'Total Return',
-            data: [50, 48, 55, 45, 40, 38, 42, 35, 30, 28, 32, 24]
+            name: 'Pertumbuhan Pelanggan',
+            data: [15, 22, 28, 35, 42, 50, 58, 65, 74, 82, 90, 100]
         }],
         chart: {
             type: 'area',
@@ -317,10 +317,10 @@ document.addEventListener('DOMContentLoaded', function () {
             width: 2
         },
         fill: {
-            opacity: 0.1,
+            opacity: 0.12,
             type: 'solid'
         },
-        colors: ['#EF4444'], // Red color matching trend-down
+        colors: ['#C68B59'], // Caramel bronze matching KopiKita brand
         tooltip: {
             fixed: {
                 enabled: false

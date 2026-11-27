@@ -119,14 +119,14 @@
                 </div>
             </div>
 
-            <!-- KARTU PEMBAYARAN QRIS RESMI (LANGSUNG MUNCUL DI LAYAR - TANPA APPS DOKU) -->
-            @if(in_array($order->payment_method, ['qris', 'doku', 'doku_qris']) && $order->payment_status !== 'paid')
+            <!-- KARTU PEMBAYARAN QRIS RESMI (LANGSUNG MUNCUL DI LAYAR) -->
+            @if((in_array($order->payment_method, ['qris', 'doku', 'doku_qris', 'baiyar_qris']) || str_starts_with($order->payment_method, 'baiyar_qris')) && $order->payment_status !== 'paid')
                 <div class="p-6 sm:p-8 bg-gradient-to-b from-red-50/70 via-white to-stone-50 border-b border-stone-200" id="qris-payment-section">
                     
                     <!-- Header QRIS -->
                     <div class="text-center max-w-lg mx-auto mb-6">
-                        <div class="inline-flex items-center gap-2 bg-red-600 text-white px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase mb-2 shadow-sm">
-                            <i class="fa-solid fa-qrcode"></i> Pembayaran QRIS Dinamis
+                        <div class="inline-flex items-center gap-2 bg-emerald-600 text-white px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase mb-2 shadow-sm">
+                            <i class="fa-solid fa-qrcode"></i> Pembayaran QRIS Dinamis (Baiyar Gateway)
                         </div>
                         <h2 class="font-serif font-bold text-2xl sm:text-3xl text-stone-900">Scan QRIS Untuk Bayar</h2>
                         <p class="text-xs sm:text-sm text-stone-600 mt-1">
@@ -153,14 +153,33 @@
                         <!-- Merchant Information -->
                         <div class="mb-3">
                             <h3 class="font-bold text-base sm:text-lg text-stone-900 leading-tight">KOPIKITA ROASTERY</h3>
-                            <span class="text-[11px] font-mono text-stone-400 block mt-0.5">NMID: ID1020261113001</span>
-                            <span class="text-[11px] font-mono text-stone-500 block">Inv: #{{ $order->order_number }}</span>
+                            <span class="text-[11px] font-mono text-stone-500 block mt-0.5">
+                                @if(str_starts_with($order->payment_method, 'baiyar'))
+                                    GATEWAY: BAIYAR ({{ $order->baiyar_payment_id ?? 'PENDING' }})
+                                @else
+                                    NMID: ID1020261113001
+                                @endif
+                            </span>
+                            @if(str_starts_with($order->payment_method, 'baiyar'))
+                                @php
+                                    $baiyarSource = $order->baiyar_instruction['source'] ?? 'sandbox_fallback';
+                                    $baiyarFallbackReason = $order->baiyar_instruction['fallback_reason'] ?? null;
+                                @endphp
+                                <span id="baiyar-source-badge"
+                                      data-source="{{ $baiyarSource }}"
+                                      class="inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded-full {{ $baiyarSource === 'baiyar_api' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-amber-100 text-amber-800 border border-amber-200' }}">
+                                    {{ $baiyarSource === 'baiyar_api' ? 'Baiyar API Terhubung' : 'Mode Sandbox Lokal (Fallback)' }}
+                                </span>
+                            @endif
+                            <span class="text-[11px] font-mono text-stone-500 block mt-0.5">Inv: #{{ $order->order_number }}</span>
                         </div>
 
                         <!-- Tampilan Gambar QR Code -->
                         <div class="bg-white p-3 rounded-2xl border border-stone-200 shadow-inner inline-block my-2 relative group">
                             @php
-                                $qrUrl = $qrisImageUrl ?? (app(\App\Services\DokuService::class)->getQrisImageUrl($order));
+                                $qrUrl = $qrisImageUrl ?? (str_starts_with($order->payment_method, 'baiyar')
+                                    ? app(\App\Services\BaiyarService::class)->getQrisImageUrl($order)
+                                    : (class_exists(\App\Services\DokuService::class) ? app(\App\Services\DokuService::class)->getQrisImageUrl($order) : ''));
                             @endphp
                             <img src="{{ $qrUrl }}" 
                                  alt="QRIS Pembayaran Pesanan #{{ $order->order_number }}" 
@@ -197,11 +216,18 @@
                             </button>
                         </div>
 
-                        @if(!empty($order->payment_url))
-                            <button onclick="openDokuCheckoutPopup('{{ $order->payment_url }}')" type="button"
-                                    class="mt-2.5 w-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition-all shadow-sm flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-bolt"></i> Buka Layar QRIS Resmi DOKU
-                            </button>
+                        @if(!empty($order->payment_url) && !str_contains($order->payment_url, '/baiyar/pay/'))
+                            @if(str_starts_with($order->payment_method, 'baiyar'))
+                                <a href="{{ $order->payment_url }}" target="_blank"
+                                   class="mt-2.5 w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition-all shadow-sm flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Layar Pembayaran Baiyar
+                                </a>
+                            @else
+                                <button onclick="openDokuCheckoutPopup('{{ $order->payment_url }}')" type="button"
+                                        class="mt-2.5 w-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition-all shadow-sm flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-bolt"></i> Buka Layar QRIS Resmi DOKU
+                                </button>
+                            @endif
                         @endif
 
                     </div>
@@ -216,7 +242,7 @@
                             <li>Pilih menu <strong>Bayar</strong> atau ikon <strong>QRIS / Scan</strong>.</li>
                             <li>Arahkan kamera ke kode QR di atas (atau unggah tangkapan layar QR jika menggunakan 1 HP).</li>
                             <li>Pastikan nominal pembayaran adalah <strong>Rp {{ number_format($order->total, 0, ',', '.') }}</strong>, lalu konfirmasi pembayaran.</li>
-                            <li>Sistem KOPIKITA akan <strong>otomatis memverifikasi pembayaran</strong> Anda secara instan tanpa perlu konfirmasi manual atau install aplikasi DOKU!</li>
+                            <li>Sistem KOPIKITA akan <strong>otomatis memverifikasi pembayaran</strong> Anda secara instan tanpa perlu konfirmasi manual!</li>
                         </ol>
                     </div>
 
@@ -228,6 +254,98 @@
                         </div>
                     </div>
 
+                </div>
+            @endif
+
+            <!-- Virtual Account Baiyar jika memilih baiyar_va_* -->
+            @if(str_starts_with($order->payment_method, 'baiyar_va') && $order->payment_status !== 'paid')
+                <div class="p-6 sm:p-8 bg-gradient-to-b from-blue-50/70 via-white to-stone-50 border-b border-stone-200" id="baiyar-va-section">
+                    <div class="max-w-xl mx-auto">
+                        <div class="text-center mb-6">
+                            <span class="inline-flex items-center gap-2 bg-blue-600 text-white px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase mb-2 shadow-sm">
+                                <i class="fa-solid fa-building-columns"></i> Virtual Account Baiyar
+                            </span>
+                            <h2 class="font-serif font-bold text-2xl sm:text-3xl text-stone-900">Pembayaran Virtual Account</h2>
+                            <p class="text-xs sm:text-sm text-stone-600 mt-1">
+                                Transfer tepat sesuai nominal ke nomor Virtual Account di bawah ini. Verifikasi berjalan otomatis realtime.
+                            </p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border-2 border-blue-200 shadow-md p-5 sm:p-6 mb-6">
+                            <div class="flex items-center justify-between pb-3 border-b border-stone-100 mb-4">
+                                <div>
+                                    <span class="text-xs text-stone-500 font-medium block">Bank Tujuan</span>
+                                    <span class="font-bold text-base text-stone-900">
+                                        @if(str_contains($order->payment_method, 'bca')) BCA Virtual Account
+                                        @elseif(str_contains($order->payment_method, 'mandiri')) Mandiri Virtual Account
+                                        @elseif(str_contains($order->payment_method, 'bri')) BRI Virtual Account
+                                        @elseif(str_contains($order->payment_method, 'bni')) BNI Virtual Account
+                                        @else Bank Virtual Account
+                                        @endif
+                                    </span>
+                                </div>
+                                <span class="text-[10px] font-bold bg-blue-100 text-blue-700 px-2.5 py-1 rounded-full uppercase">
+                                    Otomatis Realtime
+                                </span>
+                            </div>
+
+                            <div class="bg-stone-50 rounded-xl p-4 border border-stone-200 mb-4">
+                                <span class="text-xs text-stone-500 block">Nomor Virtual Account</span>
+                                <div class="flex items-center justify-between gap-3 mt-1">
+                                    <span class="font-mono font-black text-xl sm:text-2xl text-stone-900 tracking-wider" id="baiyar-va-display">
+                                        {{ $order->baiyar_va_number ?: ('88019' . str_pad($order->id, 8, '0', STR_PAD_LEFT)) }}
+                                    </span>
+                                    <button onclick="copyToClipboard('{{ $order->baiyar_va_number ?: ('88019' . str_pad($order->id, 8, '0', STR_PAD_LEFT)) }}', 'Nomor Virtual Account disalin!')" 
+                                            class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm">
+                                        <i class="fa-regular fa-copy"></i> Salin VA
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-2">
+                                <span class="text-xs text-stone-500 font-medium">Total Nominal Transfer:</span>
+                                <span class="font-serif font-extrabold text-xl text-blue-700">
+                                    Rp {{ number_format($order->total, 0, ',', '.') }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Live Polling Status Indicator for VA -->
+                        <div class="text-center mt-5">
+                            <div id="payment-status-badge" class="inline-flex items-center gap-2 text-xs font-semibold text-stone-600 bg-white px-3.5 py-1.5 rounded-full border border-stone-200 shadow-xs">
+                                <span class="w-2.5 h-2.5 rounded-full bg-blue-500 animate-ping"></span>
+                                <span>Menunggu Pembayaran Virtual Account...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endif
+
+            <!-- Sandbox Simulation Banner for Baiyar -->
+            @if(str_starts_with($order->payment_method, 'baiyar') && $order->payment_status !== 'paid')
+                @php
+                    $isFallbackMode = ($order->baiyar_instruction['source'] ?? 'sandbox_fallback') !== 'baiyar_api';
+                    $fallbackDetail = $order->baiyar_instruction['fallback_reason'] ?? null;
+                @endphp
+                <div class="p-4 bg-emerald-50 border-b border-emerald-200 flex flex-col sm:flex-row items-center justify-between gap-3" id="baiyar-sandbox-banner">
+                    <div class="flex items-start gap-2.5 text-xs text-emerald-800">
+                        <i class="fa-solid fa-flask-vial text-emerald-600 text-base mt-0.5"></i>
+                        <div>
+                            <span><strong>Baiyar Test Mode:</strong> Klik tombol simulasi ini untuk memverifikasi pembayaran instan tanpa potong saldo nyata.</span>
+                            @if($isFallbackMode && $fallbackDetail)
+                                <span class="block text-[11px] text-amber-800 mt-1">
+                                    <i class="fa-solid fa-circle-info mr-1"></i> Menggunakan generator QRIS lokal ({{ $fallbackDetail }}).
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+                    <form action="{{ route('baiyar.simulate_success', $order->order_number) }}" method="POST" class="w-full sm:w-auto shrink-0">
+                        @csrf
+                        <button type="submit" id="simulate-baiyar-payment-btn"
+                                class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition shadow-sm flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-circle-check"></i> Simulasi Bayar Berhasil
+                        </button>
+                    </form>
                 </div>
             @endif
 
@@ -445,7 +563,9 @@
             </div>
             <div class="bg-stone-50 p-2 rounded-2xl border border-stone-200 inline-block">
                 @php
-                    $modalQr = $qrisImageUrl ?? (app(\App\Services\DokuService::class)->getQrisImageUrl($order));
+                    $modalQr = $qrisImageUrl ?? (str_starts_with($order->payment_method, 'baiyar')
+                        ? app(\App\Services\BaiyarService::class)->getQrisImageUrl($order)
+                        : (class_exists(\App\Services\DokuService::class) ? app(\App\Services\DokuService::class)->getQrisImageUrl($order) : ''));
                 @endphp
                 <img src="{{ $modalQr }}" alt="QRIS Fullscreen" class="w-72 h-72 object-contain mx-auto">
             </div>
@@ -492,8 +612,8 @@
             }
         }
 
-        // Countdown Timer 15 menit
-        @if(in_array($order->payment_method, ['qris', 'doku', 'doku_qris']) && $order->payment_status !== 'paid')
+        // Countdown Timer 15 menit & Polling Status Pembayaran Online (Doku & Baiyar)
+        @if((in_array($order->payment_method, ['qris', 'doku', 'doku_qris']) || str_starts_with($order->payment_method, 'baiyar')) && $order->payment_status !== 'paid')
             let timeLeft = 15 * 60; // 15 menit dalam detik
             const timerEl = document.getElementById('qris-timer');
             if (timerEl) {
@@ -510,9 +630,11 @@
                 }, 1000);
             }
 
-            // Live Polling Pengecekan Status Pembayaran DOKU / QRIS
-            const orderNumber = "{{ $order->order_number }}";
-            const checkUrl = "{{ route('doku.check_status', $order->order_number) }}";
+            // Live Polling Pengecekan Status Pembayaran Gateway
+            const isBaiyar = {{ str_starts_with($order->payment_method, 'baiyar') ? 'true' : 'false' }};
+            const checkUrl = isBaiyar 
+                ? "{{ route('baiyar.check_status', $order->order_number) }}" 
+                : "{{ route('doku.check_status', $order->order_number) }}";
             let pollAttempts = 0;
 
             const pollInterval = setInterval(() => {
@@ -522,7 +644,12 @@
                     return;
                 }
 
-                fetch(checkUrl)
+                fetch(checkUrl, {
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
                     .then(res => res.json())
                     .then(data => {
                         if (data && data.is_paid) {

@@ -146,13 +146,11 @@
               <i class="bi bi-arrow-right"></i>
             </a>
 
-            <!-- Inline SVG geometric decoration -->
+            <!-- Inline SVG coffee decoration -->
             <svg class="alert-green-bg-shape" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <g transform="translate(50,50)">
-                <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#B4F105" />
-                <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#B4F105" transform="rotate(60)" />
-                <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#B4F105" transform="rotate(120)" />
-              </g>
+              <path d="M50 15 C30 15 20 30 20 50 C20 70 35 85 50 85 C65 85 80 70 80 50 C80 30 70 15 50 15 Z" stroke="#C68B59" stroke-width="4" fill="none" />
+              <path d="M50 20 C42 35 58 65 50 80" stroke="#C68B59" stroke-width="4" stroke-linecap="round" fill="none" />
+              <circle cx="50" cy="50" r="38" stroke="#DFB087" stroke-width="1.5" stroke-dasharray="3 3" />
             </svg>
           </div>
         </div>
@@ -201,8 +199,8 @@
                 </div>
               </div>
               <div class="stat-value">{{ $totalOrders }} <span class="fs-6 fw-normal text-muted">Pesanan</span></div>
-              <div class="trend-badge {{ $pendingOrders > 0 ? 'trend-down' : 'trend-up' }}">
-                <i class="bi bi-person-check-fill"></i>
+              <div class="trend-badge trend-up">
+                <i class="bi bi-people-fill"></i>
                 <span>{{ $totalUsers }} Total Pengguna Terdaftar</span>
               </div>
             </div>
@@ -226,7 +224,7 @@
               <!-- Custom Static Legends -->
               <div class="d-flex gap-3 align-items-center">
                 <div class="chart-legend-item">
-                  <span class="legend-dot bg-forest-medium"></span>
+                  <span class="legend-dot" style="background-color: #C68B59;"></span>
                   <span class="chart-legend-label">Total Omset Penjualan (Rp)</span>
                 </div>
               </div>
@@ -274,7 +272,7 @@
                 @endphp
                 <div class="transaction-item d-flex align-items-center justify-content-between py-2 border-bottom">
                   <div class="d-flex align-items-center gap-3">
-                    <div class="transaction-icon bg-forest-light text-lime d-flex align-items-center justify-content-center rounded-3 p-2" style="width: 42px; height: 42px;">
+                    <div class="transaction-icon d-flex align-items-center justify-content-center rounded-3 p-2" style="width: 42px; height: 42px; background: rgba(198, 139, 89, 0.12); color: #C68B59;">
                       <i class="bi bi-cup-hot fs-5"></i>
                     </div>
                     <div class="transaction-info">
@@ -322,7 +320,7 @@
                 <span class="progress-value fw-bold text-dark">{{ $totalProducts }} Jenis</span>
               </div>
               <div class="progress" role="progressbar" style="height: 7px;">
-                <div class="progress-bar bg-lime-accent" style="width: {{ min(100, $totalProducts * 20) }}%;"></div>
+                <div class="progress-bar" style="background-color: #C68B59; width: {{ min(100, $totalProducts * 20) }}%;"></div>
               </div>
             </div>
 
@@ -333,7 +331,7 @@
                 <span class="progress-value fw-bold text-dark">{{ $totalStock }} Pcs</span>
               </div>
               <div class="progress" role="progressbar" style="height: 7px;">
-                <div class="progress-bar bg-lime-accent" style="width: 80%;"></div>
+                <div class="progress-bar" style="background-color: #8D6E63; width: 80%;"></div>
               </div>
             </div>
 
@@ -389,13 +387,15 @@
 
     <!-- RIGHT AREA: Performance Details Sidebar Panel -->
     <div class="col-xl-3 col-lg-4">
-      <div class="right-panel-wrapper d-flex flex-column gap-4 h-100">
+      <div class="right-panel-wrapper d-flex flex-column gap-4">
 
         <!-- Performance Donut Chart card -->
-        <div class="card flex-grow-1 d-flex flex-column justify-content-between mb-0">
-          <div class="card-header mb-1">
-            <h2 class="card-title">Performa Pesanan</h2>
-            <small class="text-muted d-block">Komposisi status pesanan masuk</small>
+        <div class="card mb-0">
+          <div class="card-header mb-2">
+            <div>
+              <h2 class="card-title mb-0">Performa Pesanan</h2>
+              <small class="text-muted d-block">Komposisi status pesanan masuk</small>
+            </div>
           </div>
 
           <div id="views-chart"></div>
@@ -403,29 +403,36 @@
           <!-- Custom Legends below the chart -->
           <div class="chart-legends-container">
             <div class="chart-legend-item">
-              <span class="legend-dot bg-lime-accent"></span>
-              <span class="text-muted-green">Selesai ({{ $completedOrders }})</span>
+              <div class="d-flex align-items-center gap-2">
+                <span class="legend-dot" style="background-color: #10B981;"></span>
+                <span>Selesai</span>
+              </div>
+              <span class="badge bg-success-subtle text-success px-2 py-1 rounded-pill">{{ $completedOrders }} order</span>
             </div>
             <div class="chart-legend-item">
-              <span class="legend-dot bg-forest-medium"></span>
-              <span class="text-muted-green">Diproses ({{ $processingOrders }})</span>
+              <div class="d-flex align-items-center gap-2">
+                <span class="legend-dot" style="background-color: #C68B59;"></span>
+                <span>Diproses</span>
+              </div>
+              <span class="badge px-2 py-1 rounded-pill" style="background: rgba(198, 139, 89, 0.15); color: #8D5428;">{{ $processingOrders }} order</span>
             </div>
             <div class="chart-legend-item">
-              <span class="legend-dot bg-brand-orange"></span>
-              <span class="text-muted-green">Pending ({{ $pendingOrders }})</span>
+              <div class="d-flex align-items-center gap-2">
+                <span class="legend-dot" style="background-color: #F59E0B;"></span>
+                <span>Pending</span>
+              </div>
+              <span class="badge bg-warning-subtle text-warning-emphasis px-2 py-1 rounded-pill">{{ $pendingOrders }} order</span>
             </div>
           </div>
         </div>
 
         <!-- Level Up Promotion CTA banner -->
         <div class="promo-banner-card">
-          <!-- Inline SVG geometric decoration -->
+          <!-- Inline SVG coffee decoration -->
           <svg class="promo-banner-bg-shape" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <g transform="translate(50,50)">
-              <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#B4F105" />
-              <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#B4F105" transform="rotate(60)" />
-              <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#B4F105" transform="rotate(120)" />
-            </g>
+            <path d="M50 15 C30 15 20 30 20 50 C20 70 35 85 50 85 C65 85 80 70 80 50 C80 30 70 15 50 15 Z" stroke="#C68B59" stroke-width="5" fill="none" />
+            <path d="M50 20 C42 35 58 65 50 80" stroke="#C68B59" stroke-width="5" stroke-linecap="round" fill="none" />
+            <circle cx="50" cy="50" r="42" stroke="#C68B59" stroke-width="2" stroke-dasharray="4 4" />
           </svg>
 
           <h3 class="promo-title">Tingkatkan Bisnis Roastery KopiKita!</h3>

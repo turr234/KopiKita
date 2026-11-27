@@ -1,0 +1,91 @@
+services:
+  app:
+    build:
+      context: .
+      target: app
+    container_name: kopikita-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+    volumes:
+      - kopikita_storage:/var/www/html/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - kopikita-net
+
+  web:
+    build:
+      context: .
+      target: web
+    container_name: kopikita-web
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - kopikita_storage:/var/www/html/storage:ro
+    depends_on:
+      - app
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/up >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    networks:
+      - kopikita-net
+
+  queue:
+    build:
+      context: .
+      target: app
+    container_name: kopikita-queue
+    restart: unless-stopped
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+    env_file:
+      - .env
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+    volumes:
+      - kopikita_storage:/var/www/html/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - kopikita-net
+
+  db:
+    image: mysql:8.0
+    container_name: kopikita-db
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-kopikita}
+      MYSQL_USER: ${DB_USERNAME:-kopikita}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-kopikita_secret_password}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-kopikita_root_secret}
+    volumes:
+      - kopikita_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - kopikita-net
+
+volumes:
+  kopikita_mysql:
+  kopikita_storage:
+
+networks:
+  kopikita-net:
+    driver: bridge

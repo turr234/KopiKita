@@ -20,6 +20,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\landing_pages\LandingPagesController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DokuPaymentController;
+use App\Http\Controllers\BaiyarPaymentController;
 use App\Http\Controllers\JenisProductsController;
 use App\Http\Controllers\LandingPagesController as ControllersLandingPagesController;
 
@@ -63,11 +64,21 @@ Route::middleware(['auth'])->group(function () {
     // Integrasi DOKU Payment Gateway
     Route::get('/doku/pay/{order_number}', [DokuPaymentController::class, 'pay'])->name('doku.pay');
     Route::get('/doku/check-status/{order_number}', [DokuPaymentController::class, 'checkStatus'])->name('doku.check_status');
+
+    // Integrasi Baiyar Payment Gateway
+    Route::get('/baiyar/pay/{order_number}', [BaiyarPaymentController::class, 'pay'])->name('baiyar.pay');
+    Route::get('/baiyar/qr-image/{order_number}', [BaiyarPaymentController::class, 'qrImage'])->name('baiyar.qr_image');
+    Route::get('/baiyar/check-status/{order_number}', [BaiyarPaymentController::class, 'checkStatus'])->name('baiyar.check_status');
+    Route::post('/baiyar/simulate-success/{order_number}', [BaiyarPaymentController::class, 'simulateSuccess'])->name('baiyar.simulate_success');
 });
 
 // Webhook / Notification Callback DOKU Payment Gateway (Bypass CSRF)
 Route::post('/doku/notification', [DokuPaymentController::class, 'notification'])->name('doku.notification');
 Route::post('/api/doku/notification', [DokuPaymentController::class, 'notification']);
+
+// Webhook Baiyar Payment Gateway (Bypass CSRF)
+Route::post('/baiyar/webhook', [BaiyarPaymentController::class, 'webhook'])->name('baiyar.webhook');
+Route::post('/api/baiyar/webhook', [BaiyarPaymentController::class, 'webhook']);
 
 Auth::routes();
 

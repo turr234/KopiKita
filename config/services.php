@@ -41,4 +41,11 @@ return [
         'base_url' => env('BASE_URL', env('DOKU_BASE_URL', 'https://api-sandbox.doku.com')),
     ],
 
+    'baiyar' => [
+        'api_url' => env('BAIYAR_API_URL', 'https://api.baiyar.com'),
+        'api_key' => env('BAIYAR_API_KEY', 'bk_test_demo_kopikita_key'),
+        'webhook_secret' => env('BAIYAR_WEBHOOK_SECRET', 'whsec_demo_kopikita_secret'),
+        'project_id' => env('BAIYAR_PROJECT_ID', null),
+    ],
+
 ];

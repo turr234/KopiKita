@@ -23,12 +23,12 @@
   <style>
     /* Custom adjustments for KopiKita & nested Bootstrap tables/cards */
     .sidebar-brand i {
-      color: #B4F105;
+      color: #C68B59;
       font-size: 1.5rem;
     }
     .badge-pending-count {
-      background-color: #B4F105;
-      color: #072F1F;
+      background-color: #C68B59;
+      color: #FFFFFF;
       font-weight: 700;
       font-size: 0.72rem;
       border-radius: 50rem;

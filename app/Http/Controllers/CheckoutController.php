@@ -252,7 +252,22 @@ class CheckoutController extends Controller
 
             DB::commit();
 
-            // 9. Jika Metode Pembayaran QRIS atau DOKU Payment Gateway
+            // 9. Jika Metode Pembayaran Baiyar Payment Gateway
+            $isBaiyarMethod = str_starts_with($request->payment_method, 'baiyar_') || in_array($request->payment_method, ['baiyar', 'baiyar_qris', 'baiyar_va', 'baiyar_va_bca', 'baiyar_va_mandiri', 'baiyar_va_bri', 'baiyar_va_bni', 'baiyar_ewallet_gopay']);
+            if ($isBaiyarMethod) {
+                try {
+                    $baiyarService = app(\App\Services\BaiyarService::class);
+                    $baiyarResult = $baiyarService->createPayment($order, $request->payment_method, [
+                        'name' => $order->recipient_name,
+                        'email' => Auth::user()->email ?? 'pembeli@kopikita.id',
+                        'phone' => $order->recipient_phone,
+                    ]);
+                } catch (\Throwable $baiyarError) {
+                    \Illuminate\Support\Facades\Log::warning("Gagal inisiasi Baiyar di Checkout: " . $baiyarError->getMessage());
+                }
+            }
+
+            // 10. Jika Metode Pembayaran QRIS atau DOKU Payment Gateway
             $isDokuMethod = in_array($request->payment_method, ['qris', 'doku', 'doku_qris', 'doku_va']);
             if ($isDokuMethod) {
                 try {
@@ -302,7 +317,10 @@ class CheckoutController extends Controller
         $bankAccounts = bank_account::where('is_active', true)->get();
         $storeSetting = store_setting::first();
         $dokuService = app(\App\Services\DokuService::class);
-        $qrisImageUrl = $dokuService->getQrisImageUrl($order);
+        $baiyarService = app(\App\Services\BaiyarService::class);
+        $qrisImageUrl = str_starts_with($order->payment_method, 'baiyar')
+            ? $baiyarService->getQrisImageUrl($order)
+            : $dokuService->getQrisImageUrl($order);
 
         return view('landing_pages.order_success', compact('order', 'bankAccounts', 'storeSetting', 'qrisImageUrl'));
     }
@@ -337,7 +355,10 @@ class CheckoutController extends Controller
         $bankAccounts = bank_account::where('is_active', true)->get();
         $storeSetting = store_setting::first();
         $dokuService = app(\App\Services\DokuService::class);
-        $qrisImageUrl = $dokuService->getQrisImageUrl($order);
+        $baiyarService = app(\App\Services\BaiyarService::class);
+        $qrisImageUrl = str_starts_with($order->payment_method, 'baiyar')
+            ? $baiyarService->getQrisImageUrl($order)
+            : $dokuService->getQrisImageUrl($order);
 
         return view('landing_pages.my_order_detail', compact('order', 'bankAccounts', 'storeSetting', 'qrisImageUrl'));
     }

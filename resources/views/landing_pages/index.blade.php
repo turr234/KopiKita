@@ -168,22 +168,22 @@
 
                 <!-- 2. Center: Desktop Menu Navigation Links -->
                 <div class="hidden lg:flex items-center justify-center gap-1 xl:gap-2">
-                    <a href="#katalog" onclick="filterCategory('all', event)" class="px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold text-stone-700 hover:text-kopi-dark hover:bg-stone-100 transition-all whitespace-nowrap">
+                    <a href="#katalog" onclick="filterCategory('all', event)" class="px-3 py-2 rounded-xl text-xs xl:text-sm font-bold text-kopi-dark hover:text-kopi-accent hover:bg-kopi-cream/70 transition-all whitespace-nowrap">
                         Semua Kopi
                     </a>
-                    <a href="#katalog" onclick="filterCategory('single-origin', event)" class="px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold text-stone-700 hover:text-kopi-dark hover:bg-stone-100 transition-all whitespace-nowrap">
+                    <a href="#katalog" onclick="filterCategory('single-origin', event)" class="px-3 py-2 rounded-xl text-xs xl:text-sm font-bold text-kopi-dark hover:text-kopi-accent hover:bg-kopi-cream/70 transition-all whitespace-nowrap">
                         Single Origin
                     </a>
-                    <a href="#katalog" onclick="filterCategory('house-blend', event)" class="px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold text-stone-700 hover:text-kopi-dark hover:bg-stone-100 transition-all whitespace-nowrap">
+                    <a href="#katalog" onclick="filterCategory('house-blend', event)" class="px-3 py-2 rounded-xl text-xs xl:text-sm font-bold text-kopi-dark hover:text-kopi-accent hover:bg-kopi-cream/70 transition-all whitespace-nowrap">
                         House Blend
                     </a>
-                    <a href="#katalog" onclick="filterCategory('cold-brew-rtd', event)" class="hidden xl:inline-flex px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold text-stone-700 hover:text-kopi-dark hover:bg-stone-100 transition-all whitespace-nowrap">
+                    <a href="#katalog" onclick="filterCategory('cold-brew-rtd', event)" class="hidden xl:inline-flex px-3 py-2 rounded-xl text-xs xl:text-sm font-bold text-kopi-dark hover:text-kopi-accent hover:bg-kopi-cream/70 transition-all whitespace-nowrap">
                         Siap Minum
                     </a>
-                    <a href="{{ route('orders.my_orders') }}" class="px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold text-stone-700 hover:text-kopi-dark hover:bg-stone-100 transition-all whitespace-nowrap">
+                    <a href="{{ route('orders.my_orders') }}" class="px-3 py-2 rounded-xl text-xs xl:text-sm font-bold text-kopi-dark hover:text-kopi-accent hover:bg-kopi-cream/70 transition-all whitespace-nowrap">
                         Pesanan Saya
                     </a>
-                    <a href="#tentang" class="hidden 2xl:inline-flex px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold text-stone-700 hover:text-kopi-dark hover:bg-stone-100 transition-all whitespace-nowrap">
+                    <a href="#tentang" class="hidden 2xl:inline-flex px-3 py-2 rounded-xl text-xs xl:text-sm font-bold text-kopi-dark hover:text-kopi-accent hover:bg-kopi-cream/70 transition-all whitespace-nowrap">
                         Tentang Kami
                     </a>
                 </div>
@@ -198,10 +198,10 @@
                     </button>
 
                     <!-- Shopping Cart Button -->
-                    <button onclick="toggleCart()" class="relative h-10 flex items-center gap-2 bg-gradient-to-r from-kopi-espresso to-kopi-dark hover:from-[#2c1813] hover:to-black text-white px-3.5 sm:px-4 rounded-full font-medium shadow-sm hover:shadow transition-all group shrink-0">
+                    <button onclick="toggleCart()" class="relative h-10 flex items-center gap-2 bg-stone-100/80 hover:bg-white border border-kopi-border/80 hover:border-kopi-accent text-kopi-dark px-3.5 sm:px-4 rounded-full font-bold shadow-sm hover:shadow transition-all group shrink-0" title="Keranjang Belanja">
                         <i class="fa-solid fa-bag-shopping text-sm text-kopi-accent group-hover:scale-110 transition-transform"></i>
-                        <span class="hidden xl:inline text-xs font-semibold">Keranjang</span>
-                        <span id="cart-counter" class="bg-kopi-accent text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full shadow-xs">0</span>
+                        <span class="hidden xl:inline text-xs font-bold text-kopi-dark">Keranjang</span>
+                        <span id="cart-counter" class="bg-kopi-espresso text-kopi-cream text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full shadow-xs">0</span>
                     </button>
 
                     <!-- User Profile Dropdown (Tampil saat sudah Login) -->
@@ -279,8 +279,8 @@
                     </div>
                     @else
                     <!-- Tombol Login (Tampil Jelas untuk Pengunjung / Tamu di Semua Layar) -->
-                    <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 h-10 text-xs font-bold text-white bg-gradient-to-r from-kopi-espresso to-kopi-dark hover:from-[#2c1813] hover:to-black border border-kopi-dark px-3.5 sm:px-4 rounded-full shadow-sm hover:shadow transition-all shrink-0" title="Login ke akun Anda">
-                        <i class="fa-solid fa-arrow-right-to-bracket text-kopi-accent text-sm"></i> <span>Login</span>
+                    <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 h-10 text-xs font-bold text-kopi-dark bg-stone-100/80 hover:bg-white border border-kopi-border/80 hover:border-kopi-accent px-3.5 sm:px-4 rounded-full shadow-sm hover:shadow transition-all shrink-0" title="Login ke akun Anda">
+                        <i class="fa-solid fa-arrow-right-to-bracket text-kopi-accent text-sm"></i> <span>Masuk / Login</span>
                     </a>
                     @endauth
 

@@ -7,7 +7,7 @@
     $rawTagline = !empty($store->tagline) ? $store->tagline : 'Roastery & Artisan Specialty Coffee';
     $tagline = str_contains(strtolower($rawTagline), 'bandung') ? 'Roastery & Artisan Specialty Coffee' : $rawTagline;
     $aboutText = !empty($store->about) ? $store->about : 'Menghadirkan kurasi biji kopi spesialti terbaik dari lereng pegunungan Nusantara. Di-roasting berkala dengan standar artisan untuk menjamin aroma segar dan cita rasa otentik di setiap cangkir Anda.';
-    $address = !empty($store->address) ? $store->address : 'Jl. Ir. H. Juanda No. 128, Dago, Bandung, Jawa Barat';
+    $address = !empty($store->address) ? $store->address : 'KOMPLEK WAY HITAM JALAN MUSI 10 SIRING AGUNG, PALEMBANG, SUMATERA SELATAN 30138';
     $phone = !empty($store->phone) ? $store->phone : '0838-0394-3909';
     $cleanPhone = preg_replace('/[^0-9+]/', '', $phone);
     $rawWa = !empty($store->whatsapp) ? $store->whatsapp : '6283803943909';
@@ -18,7 +18,7 @@
     if (empty($cleanWa)) {
         $cleanWa = '6283803943909';
     }
-    $email = !empty($store->email) ? $store->email : 'halo@kopikita.id';
+    $email = !empty($store->email) ? $store->email : 'kitakopi822@gmail.com';
     $instagram = !empty($store->instagram_url) && $store->instagram_url !== '#' ? $store->instagram_url : 'https://instagram.com';
     $tiktok = !empty($store->tiktok_url) && $store->tiktok_url !== '#' ? $store->tiktok_url : 'https://tiktok.com';
     $facebook = !empty($store->facebook_url) && $store->facebook_url !== '#' ? $store->facebook_url : 'https://facebook.com';

@@ -161,7 +161,7 @@
                                     Lihat Detail & Lacak
                                 </a>
                                 @if($order->payment_status !== 'paid')
-                                    @if(in_array($order->payment_method, ['qris', 'doku', 'doku_qris']))
+                                    @if(in_array($order->payment_method, ['qris', 'doku', 'doku_qris', 'baiyar_qris']) || str_starts_with($order->payment_method, 'baiyar_qris'))
                                         <a href="{{ route('orders.my_order_detail', $order->order_number) }}#qris-payment-section" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-xs inline-flex items-center gap-1.5">
                                             <i class="fa-solid fa-qrcode"></i> Bayar via QRIS
                                         </a>
