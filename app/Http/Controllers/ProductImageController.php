@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\db_product_image;
 use App\Models\product;
 use App\Models\product_image;
+use App\Support\MediaUrl;
 use Illuminate\Http\Request;
 
 class ProductImageController extends Controller
@@ -14,7 +14,7 @@ class ProductImageController extends Controller
      */
     public function index()
     {
-        $product_image = product_image::latest()->paginate(10);
+        $product_image = product_image::with('product')->latest()->paginate(10);
         return view('product_images.index', compact('product_image'));
     }
 
@@ -23,7 +23,7 @@ class ProductImageController extends Controller
      */
     public function create()
     {
-        $products = Product::all();
+        $products = product::all();
         return view('product_images.create', compact('products'));
     }
 
@@ -32,19 +32,28 @@ class ProductImageController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
-            'product_id' => 'required|string',
-            'image' => 'required|file|max:255|mimes:jpeg,jpg,png,gif',
+        $validated = $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'image' => 'required|file|max:2048|mimes:jpeg,jpg,png,gif,webp',
             'is_primary' => 'required|boolean',
-            'sort_order' => 'required|string'
+            'sort_order' => 'nullable|integer|min:0'
         ]);
 
-        if ($request->hasFile('image')) {
-            $filePath = $request->file('image')->store('images', 'public');
-            $input = $request->all();
-            $input['image'] = $filePath;
+        $validated['sort_order'] = $validated['sort_order'] ?? 0;
+        $validated['image'] = MediaUrl::storeUploadedFile($request, 'image', 'images');
+
+        if ($validated['is_primary']) {
+            product_image::where('product_id', $validated['product_id'])
+                ->update(['is_primary' => false]);
         }
-        product_image::create($request->all());
+
+        $created = product_image::create($validated);
+
+        $product = product::find($created->product_id);
+        if ($product && ($created->is_primary || empty($product->main_image))) {
+            $product->update(['main_image' => $created->image]);
+        }
+
         return redirect()->route('product_images.index')->with('success', 'Data Berhasil Ditambah');
     }
 
@@ -71,18 +80,29 @@ class ProductImageController extends Controller
     public function update(Request $request, $id)
     {
         $validated = $request->validate([
-            'product_id' => 'required',
-            'image' => 'nullable|file|max:2048|mimes:jpeg,jpg,png,gif',
+            'product_id' => 'required|exists:products,id',
+            'image' => 'nullable|file|max:2048|mimes:jpeg,jpg,png,gif,webp',
             'is_primary' => 'required|boolean',
-            'sort_order' => 'required|numeric'
+            'sort_order' => 'required|numeric|min:0'
         ]);
         $product_image = product_image::findOrFail($id);
 
         if ($request->hasFile('image')) {
-            $filePath = $request->file('image')->store('images', 'public');
-            $validated['image'] = $filePath;
+            $validated['image'] = MediaUrl::storeUploadedFile($request, 'image', 'images', $product_image->image);
         }
+
+        if ($validated['is_primary']) {
+            product_image::where('product_id', $validated['product_id'])
+                ->where('id', '!=', $product_image->id)
+                ->update(['is_primary' => false]);
+        }
+
         $product_image->update($validated);
+
+        $product = product::find($product_image->product_id);
+        if ($product && ($product_image->is_primary || empty($product->main_image))) {
+            $product->update(['main_image' => $product_image->image]);
+        }
 
         return redirect()->route('product_images.index')->with('success', 'Data Foto Produk Berhasil Diupdate');
     }

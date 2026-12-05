@@ -161,13 +161,13 @@
                                     Lihat Detail & Lacak
                                 </a>
                                 @if($order->payment_status !== 'paid')
-                                    @if(in_array($order->payment_method, ['qris', 'doku', 'doku_qris', 'baiyar_qris']) || str_starts_with($order->payment_method, 'baiyar_qris'))
+                                    @if($order->payment_method === 'qris' || str_starts_with($order->payment_method, 'baiyar_qris'))
                                         <a href="{{ route('orders.my_order_detail', $order->order_number) }}#qris-payment-section" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-xs inline-flex items-center gap-1.5">
                                             <i class="fa-solid fa-qrcode"></i> Bayar via QRIS
                                         </a>
-                                    @elseif($order->payment_method === 'doku_va')
-                                        <a href="{{ route('doku.pay', $order->order_number) }}" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-xs inline-flex items-center gap-1.5">
-                                            <i class="fa-solid fa-bolt"></i> Buka VA
+                                    @elseif(str_starts_with($order->payment_method, 'baiyar_va'))
+                                        <a href="{{ route('baiyar.pay', $order->order_number) }}" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-xs inline-flex items-center gap-1.5">
+                                            <i class="fa-solid fa-building-columns"></i> Buka VA
                                         </a>
                                     @else
                                         <a href="{{ route('checkout.success', $order->order_number) }}" class="bg-kopi-accent hover:bg-kopi-accent-light text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors">

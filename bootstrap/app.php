@@ -15,8 +15,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
 
         $middleware->validateCsrfTokens(except: [
-            'doku/notification',
-            'api/doku/notification',
             'baiyar/webhook',
             'api/baiyar/webhook',
         ]);

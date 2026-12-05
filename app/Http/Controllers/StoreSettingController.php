@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\db_store_setting;
 use App\Models\store_setting;
+use App\Support\MediaUrl;
 use Illuminate\Http\Request;
 
 class StoreSettingController extends Controller
@@ -30,24 +30,30 @@ class StoreSettingController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'store_name' => 'required|string|max:100',
-            'tagline' => 'required|string|max:150',
-            'logo' => 'required|string',
-            'favicon' => 'required|string|max:255',
+            'tagline' => 'nullable|string|max:150',
+            'logo' => 'nullable|file|max:2048|mimes:jpeg,jpg,png,gif,webp,svg',
+            'favicon' => 'nullable|file|max:2048|mimes:jpeg,jpg,png,gif,webp,ico,svg',
             'email' => 'required|string',
-            'phone' => 'required|string',
-            'whatsapp' => 'required|string',
-            'address' => 'required|string',
-            'instagram_url' => 'required|string',
-            'tiktok_url' => 'required|string',
-            'facebook_url' => 'required|string',
-            'about' => 'required|string',
-            'minimum_stock_warning' => 'required|string'
-
+            'phone' => 'nullable|string',
+            'whatsapp' => 'nullable|string',
+            'address' => 'nullable|string',
+            'instagram_url' => 'nullable|string',
+            'tiktok_url' => 'nullable|string',
+            'facebook_url' => 'nullable|string',
+            'about' => 'nullable|string',
+            'minimum_stock_warning' => 'required|integer|min:0'
         ]);
 
-        store_setting::create($request->all());
+        if ($request->hasFile('logo')) {
+            $validated['logo'] = MediaUrl::storeUploadedFile($request, 'logo', 'store_settings');
+        }
+        if ($request->hasFile('favicon')) {
+            $validated['favicon'] = MediaUrl::storeUploadedFile($request, 'favicon', 'store_settings');
+        }
+
+        store_setting::create($validated);
         return redirect()->route('store_settings.index')->with('success', 'Data Berhasil Ditambah');
     }
 
@@ -73,27 +79,39 @@ class StoreSettingController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $request->validate([
+        $validated = $request->validate([
             'store_name' => 'required|string|max:100',
-            'tagline' => 'required|string|max:150',
-            'logo' => 'required|string',
-            'favicon' => 'required|string|max:255',
+            'tagline' => 'nullable|string|max:150',
+            'logo' => 'nullable|file|max:2048|mimes:jpeg,jpg,png,gif,webp,svg',
+            'favicon' => 'nullable|file|max:2048|mimes:jpeg,jpg,png,gif,webp,ico,svg',
             'email' => 'required|string',
-            'phone' => 'required|string',
-            'whatsapp' => 'required|string',
-            'address' => 'required|string',
-            'instagram_url' => 'required|string',
-            'tiktok_url' => 'required|string',
-            'facebook_url' => 'required|string',
-            'about' => 'required|string',
-            'minimum_stock_warning' => 'required|string'
-
+            'phone' => 'nullable|string',
+            'whatsapp' => 'nullable|string',
+            'address' => 'nullable|string',
+            'instagram_url' => 'nullable|string',
+            'tiktok_url' => 'nullable|string',
+            'facebook_url' => 'nullable|string',
+            'about' => 'nullable|string',
+            'minimum_stock_warning' => 'required|integer|min:0'
         ]);
 
         $store_setting = store_setting::findOrFail($id);
-        $store_setting->update($request->all());
 
-        return redirect()->route('store_settings.index')->with('success', 'Data Produk Berhasil Diperbarui');
+        if ($request->hasFile('logo')) {
+            $validated['logo'] = MediaUrl::storeUploadedFile($request, 'logo', 'store_settings', $store_setting->logo);
+        } else {
+            unset($validated['logo']);
+        }
+
+        if ($request->hasFile('favicon')) {
+            $validated['favicon'] = MediaUrl::storeUploadedFile($request, 'favicon', 'store_settings', $store_setting->favicon);
+        } else {
+            unset($validated['favicon']);
+        }
+
+        $store_setting->update($validated);
+
+        return redirect()->route('store_settings.index')->with('success', 'Pengaturan Toko Berhasil Diperbarui');
     }
 
     /**

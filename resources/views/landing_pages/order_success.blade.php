@@ -37,8 +37,6 @@
             }
         }
     </script>
-    <!-- DOKU Jokul Checkout JS Library -->
-    <script src="https://sandbox.doku.com/jokul-checkout-js/v1/jokul-checkout-1.0.0.js"></script>
 </head>
 <body class="font-sans bg-kopi-cream text-kopi-dark antialiased min-h-screen flex flex-col selection:bg-kopi-accent selection:text-white overflow-x-hidden w-full relative">
 
@@ -120,7 +118,7 @@
             </div>
 
             <!-- KARTU PEMBAYARAN QRIS RESMI (LANGSUNG MUNCUL DI LAYAR) -->
-            @if((in_array($order->payment_method, ['qris', 'doku', 'doku_qris', 'baiyar_qris']) || str_starts_with($order->payment_method, 'baiyar_qris')) && $order->payment_status !== 'paid')
+            @if(($order->payment_method === 'qris' || str_starts_with($order->payment_method, 'baiyar_qris')) && $order->payment_status !== 'paid')
                 <div class="p-6 sm:p-8 bg-gradient-to-b from-red-50/70 via-white to-stone-50 border-b border-stone-200" id="qris-payment-section">
                     
                     <!-- Header QRIS -->
@@ -154,11 +152,7 @@
                         <div class="mb-3">
                             <h3 class="font-bold text-base sm:text-lg text-stone-900 leading-tight">KOPIKITA ROASTERY</h3>
                             <span class="text-[11px] font-mono text-stone-500 block mt-0.5">
-                                @if(str_starts_with($order->payment_method, 'baiyar'))
-                                    GATEWAY: BAIYAR ({{ $order->baiyar_payment_id ?? 'PENDING' }})
-                                @else
-                                    NMID: ID1020261113001
-                                @endif
+                                GATEWAY: BAIYAR ({{ $order->baiyar_payment_id ?? 'PENDING' }})
                             </span>
                             @if(str_starts_with($order->payment_method, 'baiyar'))
                                 @php
@@ -177,9 +171,7 @@
                         <!-- Tampilan Gambar QR Code -->
                         <div class="bg-white p-3 rounded-2xl border border-stone-200 shadow-inner inline-block my-2 relative group">
                             @php
-                                $qrUrl = $qrisImageUrl ?? (str_starts_with($order->payment_method, 'baiyar')
-                                    ? app(\App\Services\BaiyarService::class)->getQrisImageUrl($order)
-                                    : (class_exists(\App\Services\DokuService::class) ? app(\App\Services\DokuService::class)->getQrisImageUrl($order) : ''));
+                                $qrUrl = $qrisImageUrl ?? app(\App\Services\BaiyarService::class)->getQrisImageUrl($order);
                             @endphp
                             <img src="{{ $qrUrl }}" 
                                  alt="QRIS Pembayaran Pesanan #{{ $order->order_number }}" 
@@ -217,17 +209,10 @@
                         </div>
 
                         @if(!empty($order->payment_url) && !str_contains($order->payment_url, '/baiyar/pay/'))
-                            @if(str_starts_with($order->payment_method, 'baiyar'))
-                                <a href="{{ $order->payment_url }}" target="_blank"
-                                   class="mt-2.5 w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition-all shadow-sm flex items-center justify-center gap-1.5">
-                                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Layar Pembayaran Baiyar
-                                </a>
-                            @else
-                                <button onclick="openDokuCheckoutPopup('{{ $order->payment_url }}')" type="button"
-                                        class="mt-2.5 w-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition-all shadow-sm flex items-center justify-center gap-1.5">
-                                    <i class="fa-solid fa-bolt"></i> Buka Layar QRIS Resmi DOKU
-                                </button>
-                            @endif
+                            <a href="{{ $order->payment_url }}" target="_blank"
+                               class="mt-2.5 w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition-all shadow-sm flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Layar Pembayaran Baiyar
+                            </a>
                         @endif
 
                     </div>
@@ -346,32 +331,6 @@
                             <i class="fa-solid fa-circle-check"></i> Simulasi Bayar Berhasil
                         </button>
                     </form>
-                </div>
-            @endif
-
-            <!-- Virtual Account DOKU jika memilih doku_va -->
-            @if($order->payment_method === 'doku_va' && $order->payment_status !== 'paid')
-                <div class="p-5 sm:p-6 bg-red-50/80 border-b border-red-200">
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                        <div class="flex items-start gap-3.5">
-                            <div class="w-12 h-12 rounded-xl bg-red-600 text-white flex items-center justify-center text-xl flex-shrink-0 shadow-sm mt-0.5 sm:mt-0">
-                                <i class="fa-solid fa-credit-card"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <h3 class="font-bold text-base sm:text-lg text-stone-900">Virtual Account DOKU</h3>
-                                    <span class="text-[10px] font-bold bg-red-600 text-white px-2 py-0.5 rounded uppercase tracking-wider">DOKU</span>
-                                </div>
-                                <p class="text-xs sm:text-sm text-stone-600 mt-1 max-w-xl">
-                                    Selesaikan tagihan sebesar <strong class="text-stone-900 font-mono text-sm sm:text-base">Rp {{ number_format($order->total, 0, ',', '.') }}</strong> via Virtual Account BCA, Mandiri, BRI, atau BNI.
-                                </p>
-                            </div>
-                        </div>
-                        <a href="{{ route('doku.pay', $order->order_number) }}" 
-                           class="w-full sm:w-auto text-center inline-flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-md hover:shadow-lg transition-all flex-shrink-0">
-                            <i class="fa-solid fa-bolt"></i> Buka Nomor Virtual Account
-                        </a>
-                    </div>
                 </div>
             @endif
 
@@ -517,12 +476,6 @@
                 @endphp
 
                 <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-                    @if($order->payment_method === 'doku' && $order->payment_status !== 'paid')
-                        <a href="{{ route('doku.pay', $order->order_number) }}" 
-                           class="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm px-6 py-3 rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-bolt"></i> Bayar Sekarang via DOKU
-                        </a>
-                    @endif
                     <a href="https://wa.me/{{ $waNumberClean }}?text={{ $waText }}" target="_blank"
                        class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-6 py-3 rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
                         <i class="fa-brands fa-whatsapp text-lg"></i> Konfirmasi via WhatsApp
@@ -563,9 +516,7 @@
             </div>
             <div class="bg-stone-50 p-2 rounded-2xl border border-stone-200 inline-block">
                 @php
-                    $modalQr = $qrisImageUrl ?? (str_starts_with($order->payment_method, 'baiyar')
-                        ? app(\App\Services\BaiyarService::class)->getQrisImageUrl($order)
-                        : (class_exists(\App\Services\DokuService::class) ? app(\App\Services\DokuService::class)->getQrisImageUrl($order) : ''));
+                    $modalQr = $qrisImageUrl ?? app(\App\Services\BaiyarService::class)->getQrisImageUrl($order);
                 @endphp
                 <img src="{{ $modalQr }}" alt="QRIS Fullscreen" class="w-72 h-72 object-contain mx-auto">
             </div>
@@ -604,16 +555,8 @@
             }
         }
 
-        function openDokuCheckoutPopup(url) {
-            if (typeof loadJokulCheckout === 'function') {
-                loadJokulCheckout(url);
-            } else {
-                window.open(url, '_blank');
-            }
-        }
-
-        // Countdown Timer 15 menit & Polling Status Pembayaran Online (Doku & Baiyar)
-        @if((in_array($order->payment_method, ['qris', 'doku', 'doku_qris']) || str_starts_with($order->payment_method, 'baiyar')) && $order->payment_status !== 'paid')
+        // Countdown Timer 15 menit & Polling Status Pembayaran Online (Baiyar)
+        @if(($order->payment_method === 'qris' || str_starts_with($order->payment_method, 'baiyar')) && $order->payment_status !== 'paid')
             let timeLeft = 15 * 60; // 15 menit dalam detik
             const timerEl = document.getElementById('qris-timer');
             if (timerEl) {
@@ -630,11 +573,8 @@
                 }, 1000);
             }
 
-            // Live Polling Pengecekan Status Pembayaran Gateway
-            const isBaiyar = {{ str_starts_with($order->payment_method, 'baiyar') ? 'true' : 'false' }};
-            const checkUrl = isBaiyar 
-                ? "{{ route('baiyar.check_status', $order->order_number) }}" 
-                : "{{ route('doku.check_status', $order->order_number) }}";
+            // Live Polling Pengecekan Status Pembayaran Baiyar Gateway
+            const checkUrl = "{{ route('baiyar.check_status', $order->order_number) }}";
             let pollAttempts = 0;
 
             const pollInterval = setInterval(() => {

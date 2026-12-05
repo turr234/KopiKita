@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MediaUrl;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -23,4 +24,9 @@ class payment extends Model
         'verified_by',
         'verified_at'
     ];
+
+    public function getProofImageUrlAttribute(): ?string
+    {
+        return MediaUrl::resolve($this->proof_image);
+    }
 }

@@ -35,12 +35,6 @@ return [
         ],
     ],
 
-    'doku' => [
-        'client_id' => env('CLIENT_ID', env('DOKU_CLIENT_ID')),
-        'api_key' => env('API_KEY', env('DOKU_API_KEY')),
-        'base_url' => env('BASE_URL', env('DOKU_BASE_URL', 'https://api-sandbox.doku.com')),
-    ],
-
     'baiyar' => [
         'api_url' => env('BAIYAR_API_URL', 'https://api.baiyar.com'),
         'api_key' => env('BAIYAR_API_KEY', 'bk_test_demo_kopikita_key'),

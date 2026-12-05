@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MediaUrl;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -18,4 +19,9 @@ class review extends Model
         'image',
         'is_visible'
     ];
+
+    public function getImageUrlAttribute(): ?string
+    {
+        return MediaUrl::resolve($this->image);
+    }
 }

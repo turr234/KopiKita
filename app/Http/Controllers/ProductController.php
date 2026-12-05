@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\db_product;
 use App\Models\product;
+use App\Models\product_image;
+use App\Support\MediaUrl;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
@@ -13,8 +15,8 @@ class ProductController extends Controller
      */
     public function index()
     {
-        // 1. Ambil data produk terbaru dengan pagination (5 atau 10 item per halaman)
-        $product = Product::latest()->paginate(10);
+        // 1. Ambil data produk terbaru dengan pagination (10 item per halaman)
+        $product = product::with('images')->latest()->paginate(10);
 
         // 2. Kirim data $product beserta variabel $i untuk penomoran pagination yang konsisten
         return view('products.index', compact('product'))
@@ -34,32 +36,54 @@ class ProductController extends Controller
      */
     public function store(Request $request)
     {
-        // dd($request->all());
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:150',
-            'slug' => 'required|string|max:180',
+            'slug' => 'nullable|string|max:180',
             'sku' => 'required|string|max:50',
-            'description' => 'required|string',
-            'origin' => 'required|string|max:100',
-            'tasting_notes' => 'required|string|max:255',
-            'price' => 'required|integer',
-            'discount_price' => 'required|integer',
-            'stock' => 'required|string',
-            'weight' => 'required|numeric',
-            'main_image' => 'required|file|max:255|mimes:jpeg,gif,png,jpg',
+            'description' => 'nullable|string',
+            'detail' => 'nullable|string',
+            'origin' => 'nullable|string|max:100',
+            'tasting_notes' => 'nullable|string|max:255',
+            'price' => 'required|numeric|min:0',
+            'discount_price' => 'nullable|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'weight' => 'required|numeric|min:0',
+            'main_image' => 'nullable|file|max:2048|mimes:jpeg,gif,png,jpg,webp',
+            'main_image_url' => 'nullable|string|max:255',
             'is_featured' => 'required|boolean',
             'is_active' => 'required|boolean',
-            'sold_count' => 'required|string'
+            'sold_count' => 'nullable|integer|min:0'
         ]);
 
+        $data = [
+            'name' => $validated['name'],
+            'slug' => !empty($validated['slug']) ? $validated['slug'] : Str::slug($validated['name']) . '-' . Str::lower(Str::random(4)),
+            'sku' => $validated['sku'],
+            'description' => $validated['description'] ?? ($validated['detail'] ?? ''),
+            'origin' => $validated['origin'] ?? null,
+            'tasting_notes' => $validated['tasting_notes'] ?? null,
+            'price' => $validated['price'],
+            'discount_price' => $validated['discount_price'] ?? null,
+            'stock' => $validated['stock'],
+            'weight' => $validated['weight'],
+            'is_featured' => $validated['is_featured'],
+            'is_active' => $validated['is_active'],
+            'sold_count' => $validated['sold_count'] ?? 0,
+        ];
+
         if ($request->hasFile('main_image')) {
-            $filepath = $request->file('main_image')->store('main_image', 'public');
-            product::create($request->all());
-            $input['main_image'] = $filepath;
+            $data['main_image'] = MediaUrl::storeUploadedFile($request, 'main_image', 'main_image');
+        } elseif (!empty($validated['main_image_url'])) {
+            $data['main_image'] = trim($validated['main_image_url']);
         }
 
+        $created = product::create($data);
 
-        return redirect()->route('products.index')->with('Success', 'Data Berhasil Ditambah');
+        if (!empty($created->main_image)) {
+            $this->syncPrimaryProductImage($created);
+        }
+
+        return redirect()->route('products.index')->with('success', 'Data Berhasil Ditambah');
     }
 
     /**
@@ -67,7 +91,7 @@ class ProductController extends Controller
      */
     public function show($id)
     {
-        $product = Product::where('id', '=', $id)->first();
+        $product = product::with('images')->findOrFail($id);
         return view('products.show', compact('product'));
     }
 
@@ -76,7 +100,7 @@ class ProductController extends Controller
      */
     public function edit($id)
     {
-        $product = product::findOrFail($id);
+        $product = product::with('images')->findOrFail($id);
         return view('products.edit', compact('product'));
     }
 
@@ -85,28 +109,58 @@ class ProductController extends Controller
      */
     public function update(Request $request, $id)
     {
-
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:150',
             'slug' => 'required|string|max:180',
             'sku' => 'required|string|max:50',
-            'description' => 'required|string',
-            'origin' => 'required|string|max:100',
-            'tasting_notes' => 'required|string|max:255',
-            'price' => 'required|integer',
-            'discount_price' => 'required|integer',
-            'stock' => 'required|string',
-            'weight' => 'required|string',
-            'main_image' => 'required|file|max:255|mimes:jpeg,png,jpg,gif',
+            'description' => 'nullable|string',
+            'detail' => 'nullable|string',
+            'origin' => 'nullable|string|max:100',
+            'tasting_notes' => 'nullable|string|max:255',
+            'price' => 'required|numeric|min:0',
+            'discount_price' => 'nullable|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'weight' => 'required|numeric|min:0',
+            'main_image' => 'nullable|file|max:2048|mimes:jpeg,png,jpg,gif,webp',
+            'main_image_url' => 'nullable|string|max:255',
             'is_featured' => 'required|boolean',
             'is_active' => 'required|boolean',
-            'sold_count' => 'required|string'
+            'sold_count' => 'nullable|integer|min:0'
         ]);
 
-
-
         $product = product::findOrFail($id);
-        $product->update($request->all());
+
+        $data = [
+            'name' => $validated['name'],
+            'slug' => $validated['slug'],
+            'sku' => $validated['sku'],
+            'description' => $validated['description'] ?? ($validated['detail'] ?? $product->description),
+            'origin' => $validated['origin'] ?? $product->origin,
+            'tasting_notes' => $validated['tasting_notes'] ?? $product->tasting_notes,
+            'price' => $validated['price'],
+            'discount_price' => $validated['discount_price'] ?? null,
+            'stock' => $validated['stock'],
+            'weight' => $validated['weight'],
+            'is_featured' => $validated['is_featured'],
+            'is_active' => $validated['is_active'],
+            'sold_count' => $validated['sold_count'] ?? $product->sold_count ?? 0,
+        ];
+
+        $imageChanged = false;
+        if ($request->hasFile('main_image')) {
+            $data['main_image'] = MediaUrl::storeUploadedFile($request, 'main_image', 'main_image', $product->main_image);
+            $imageChanged = true;
+        } elseif ($request->filled('main_image_url') && trim($validated['main_image_url']) !== $product->main_image) {
+            $data['main_image'] = trim($validated['main_image_url']);
+            $imageChanged = true;
+        }
+
+        $product->update($data);
+
+        if ($imageChanged && !empty($product->main_image)) {
+            $this->syncPrimaryProductImage($product);
+        }
+
         return redirect()->route('products.index')->with('success', 'Data Berhasil Diperbarui');
     }
 
@@ -118,5 +172,17 @@ class ProductController extends Controller
         $product->delete();
 
         return redirect()->route('products.index')->with('success', 'Data Berhasil Dihapus');
+    }
+
+    private function syncPrimaryProductImage(product $product): void
+    {
+        product_image::where('product_id', $product->id)
+            ->where('is_primary', true)
+            ->update(['is_primary' => false]);
+
+        product_image::updateOrCreate(
+            ['product_id' => $product->id, 'image' => $product->main_image],
+            ['is_primary' => true, 'sort_order' => 0]
+        );
     }
 }
