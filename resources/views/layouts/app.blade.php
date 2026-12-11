@@ -252,6 +252,13 @@
             </li>
             @endcanany
 
+            <li class="sidebar-menu-item">
+              <a href="{{ route('shipping_methods.index') }}" class="sidebar-menu-link {{ request()->is('shipping_methods*') ? 'active' : '' }}" title="Metode Pengiriman">
+                <i class="bi bi-truck"></i>
+                <span>Metode Pengiriman</span>
+              </a>
+            </li>
+
             @can('view addresses')
             <li class="sidebar-menu-item">
               <a href="{{ route('addresses.index') }}" class="sidebar-menu-link {{ request()->is('addresses*') ? 'active' : '' }}" title="Buku Alamat">

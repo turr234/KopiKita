@@ -79,8 +79,8 @@
                     <label class="form-label fw-bold">Bukti Transfer</label>
                     @if($payment->proof_image)
                         <div class="mb-2">
-                            <a href="{{ asset('storage/' . $payment->proof_image) }}" target="_blank">
-                                <img src="{{ asset('storage/' . $payment->proof_image) }}" alt="Bukti Transfer" class="img-thumbnail" style="max-height: 120px;">
+                            <a href="{{ $payment->proof_image_url }}" target="_blank">
+                                <img src="{{ $payment->proof_image_url }}" alt="Bukti Transfer" class="img-thumbnail" style="max-height: 120px;">
                             </a>
                         </div>
                     @endif

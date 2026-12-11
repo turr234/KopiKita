@@ -22,6 +22,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\BaiyarPaymentController;
 use App\Http\Controllers\JenisProductsController;
 use App\Http\Controllers\LandingPagesController as ControllersLandingPagesController;
+use App\Http\Controllers\ShippingMethodsController;
 
 // Landing Page Route
 Route::get('/', [ControllersLandingPagesController::class, 'index'])->name('landing_pages.index');
@@ -45,6 +46,7 @@ Route::resource('store_settings', StoreSettingController::class);
 Route::resource('roles', RoleController::class);
 Route::resource('landing_pages', ControllersLandingPagesController::class);
 Route::resource('jenis_products', JenisProductsController::class);
+Route::resource('shipping_methods', ShippingMethodsController::class)->middleware('auth');
 Route::get('/cart-data', [CartController::class, 'getCartData'])->name('cart.data');
 
 Route::middleware(['auth'])->group(function () {

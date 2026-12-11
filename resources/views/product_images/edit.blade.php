@@ -27,7 +27,7 @@
                     <label class="form-label fw-bold">Foto Produk</label>
                     @if($product_image->image)
                         <div class="mb-2">
-                            <img src="{{ asset('storage/' . $product_image->image) }}" alt="Foto Produk" class="img-thumbnail" style="max-height: 100px;">
+                            <img src="{{ $product_image->image_url }}" alt="Foto Produk" class="img-thumbnail" style="max-height: 100px;">
                         </div>
                     @endif
                     <input type="file" name="image" class="form-control" accept="image/*">

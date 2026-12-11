@@ -49,7 +49,7 @@
                                 {{-- Gambar Thumbnail --}}
                                 <td>
                                     @if ($item->image)
-                                        <img src="{{ asset('storage/' . $item->image) }}" 
+                                        <img src="{{ $item->image_url }}" 
                                              alt="Foto Produk" 
                                              class="rounded-3 border object-fit-cover shadow-sm" 
                                              width="50" height="50">

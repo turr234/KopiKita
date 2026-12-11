@@ -263,7 +263,7 @@
                             <div class="py-3.5 flex items-center justify-between gap-4">
                                 <div class="flex items-center gap-3.5">
                                     <div class="w-14 h-14 rounded-xl bg-stone-100 flex-shrink-0 overflow-hidden border border-stone-200">
-                                        <img src="{{ $item->product_image ?? 'https://lh3.googleusercontent.com/aida-public/AB6AXuATGtbnSxfLsQln4wTvabPloC7dU1Bc1O_IANC7MWZnp9-1Z3_8yopNzeVZ0sgW56Zqv3-OHcYNFEKMkGeUClH913mWlxXJSV0ZQZ3VV_8nZvQXKptBJ-LBWpiBwdHvkGEauWcBI4EIIFuW4cjxMwII3XAwdh6RY4UC17VpEHvxHDv9696BYENyyklBZTmHVZ5PyqYQUw-ScymAazPoj925z6vgpyUEdqkWstnS2dT8x4xevbqTNH8' }}" 
+                                        <img src="{{ $item->product_image_url ?? 'https://lh3.googleusercontent.com/aida-public/AB6AXuATGtbnSxfLsQln4wTvabPloC7dU1Bc1O_IANC7MWZnp9-1Z3_8yopNzeVZ0sgW56Zqv3-OHcYNFEKMkGeUClH913mWlxXJSV0ZQZ3VV_8nZvQXKptBJ-LBWpiBwdHvkGEauWcBI4EIIFuW4cjxMwII3XAwdh6RY4UC17VpEHvxHDv9696BYENyyklBZTmHVZ5PyqYQUw-ScymAazPoj925z6vgpyUEdqkWstnS2dT8x4xevbqTNH8' }}" 
                                              alt="{{ $item->product_name }}" class="w-full h-full object-cover">
                                     </div>
                                     <div>

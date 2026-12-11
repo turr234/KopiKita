@@ -83,7 +83,7 @@
                                 {{-- Foto Ulasan --}}
                                 <td class="text-center">
                                     @if ($item->image)
-                                        <img src="{{ asset('storage/' . $item->image) }}" alt="Lampiran" class="rounded border object-fit-cover shadow-sm" width="45" height="45">
+                                        <img src="{{ $item->image_url }}" alt="Lampiran" class="rounded border object-fit-cover shadow-sm" width="45" height="45">
                                     @else
                                         <span class="text-muted small">-</span>
                                     @endif

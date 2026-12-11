@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Support\MediaUrl;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\JenisProducts;
 
 class product_image extends Model
 {

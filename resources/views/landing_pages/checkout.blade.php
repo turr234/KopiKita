@@ -231,82 +231,58 @@
                             <span class="w-8 h-8 rounded-full bg-kopi-accent/20 text-kopi-espresso flex items-center justify-center font-bold text-sm">2</span>
                             <div>
                                 <h2 class="font-serif font-bold text-xl text-kopi-dark">Opsi Pengiriman Kurir</h2>
-                                <p class="text-xs text-stone-500">Pilih layanan ekspedisi atau jemput pesanan langsung</p>
+                                <p class="text-xs text-stone-500">Pilih ekspedisi, kurir instan, atau ambil langsung di outlet</p>
                             </div>
                         </div>
 
                         <div class="space-y-3" id="shipping-options-container">
-                            
-                            <!-- Reguler Delivery -->
-                            <label class="shipping-card block border-2 border-kopi-accent bg-kopi-cream/40 rounded-xl p-4 cursor-pointer hover:border-kopi-accent transition-all relative">
-                                <input type="radio" name="shipping_method" value="Reguler (JNE / J&T Express)" 
-                                    data-cost="{{ ($subtotal >= 150000) ? 0 : 15000 }}"
-                                    checked onchange="handleShippingChange(this)"
-                                    class="sr-only">
-                                <div class="flex items-center justify-between">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-10 h-10 rounded-lg bg-white border border-kopi-border flex items-center justify-center text-kopi-accent text-lg">
-                                            <i class="fa-solid fa-truck-fast"></i>
+                            @foreach ($shippingOptions as $key => $option)
+                                @php
+                                    $optionCost = (int) ($option['cost'] ?? 0);
+                                    $isFreePromo = $optionCost > 0 && !empty($option['free_on_promo']) && $subtotal >= $freeShippingMin;
+                                    $effectiveCost = $isFreePromo ? 0 : $optionCost;
+                                    $isActive = $key === $defaultShippingMethod;
+                                @endphp
+                                <label class="shipping-card block border-2 {{ $isActive ? 'border-kopi-accent bg-kopi-cream/40' : 'border-kopi-border' }} rounded-xl p-4 cursor-pointer hover:border-kopi-accent transition-all relative">
+                                    <input type="radio" name="shipping_method" value="{{ $key }}"
+                                        data-cost="{{ $effectiveCost }}"
+                                        data-label="{{ $option['label'] }}"
+                                        {{ $isActive ? 'checked' : '' }}
+                                        onchange="handleShippingChange(this)"
+                                        class="sr-only">
+                                    <div class="flex items-center justify-between gap-3">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-11 h-11 rounded-lg bg-white border border-kopi-border flex items-center justify-center text-kopi-accent text-lg shrink-0">
+                                                @if(!empty($option['badge']))
+                                                    <span class="text-[10px] font-extrabold tracking-tight text-kopi-espresso leading-none">{{ $option['badge'] }}</span>
+                                                @else
+                                                    <i class="fa-solid {{ $option['icon'] ?? 'fa-truck' }}"></i>
+                                                @endif
+                                            </div>
+                                            <div class="min-w-0">
+                                                <span class="font-bold text-sm text-kopi-dark block truncate">{{ $option['label'] }}</span>
+                                                <span class="text-xs text-stone-500">{{ $option['eta'] }}</span>
+                                            </div>
                                         </div>
-                                        <div>
-                                            <span class="font-bold text-sm text-kopi-dark block">Reguler (JNE / J&T Express)</span>
-                                            <span class="text-xs text-stone-500">Estimasi tiba 2-4 hari kerja</span>
-                                        </div>
-                                    </div>
-                                    <div class="text-right">
-                                        @if($subtotal >= 150000)
-                                            <span class="text-xs line-through text-stone-400 block">Rp 15.000</span>
-                                            <span class="font-bold text-sm text-emerald-600">GRATIS</span>
-                                        @else
-                                            <span class="font-bold text-sm text-kopi-dark">Rp 15.000</span>
-                                        @endif
-                                    </div>
-                                </div>
-                            </label>
-
-                            <!-- Express Delivery -->
-                            <label class="shipping-card block border-2 border-kopi-border rounded-xl p-4 cursor-pointer hover:border-kopi-accent transition-all relative">
-                                <input type="radio" name="shipping_method" value="Express Same-Day / Next-Day" 
-                                    data-cost="25000"
-                                    onchange="handleShippingChange(this)"
-                                    class="sr-only">
-                                <div class="flex items-center justify-between">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-10 h-10 rounded-lg bg-white border border-kopi-border flex items-center justify-center text-kopi-accent text-lg">
-                                            <i class="fa-solid fa-bolt"></i>
-                                        </div>
-                                        <div>
-                                            <span class="font-bold text-sm text-kopi-dark block">Express Same-Day / Next-Day</span>
-                                            <span class="text-xs text-stone-500">Estimasi tiba 24 jam setelah roasting</span>
+                                        <div class="text-right shrink-0">
+                                            @if($optionCost === 0)
+                                                <span class="font-bold text-sm text-emerald-600">Rp 0 (Gratis)</span>
+                                            @elseif($isFreePromo)
+                                                <span class="text-xs line-through text-stone-400 block">Rp {{ number_format($optionCost, 0, ',', '.') }}</span>
+                                                <span class="font-bold text-sm text-emerald-600">GRATIS</span>
+                                            @else
+                                                <span class="font-bold text-sm text-kopi-dark">Rp {{ number_format($effectiveCost, 0, ',', '.') }}</span>
+                                            @endif
                                         </div>
                                     </div>
-                                    <div class="text-right">
-                                        <span class="font-bold text-sm text-kopi-dark">Rp 25.000</span>
-                                    </div>
-                                </div>
-                            </label>
-
-                            <!-- Self Pickup -->
-                            <label class="shipping-card block border-2 border-kopi-border rounded-xl p-4 cursor-pointer hover:border-kopi-accent transition-all relative">
-                                <input type="radio" name="shipping_method" value="Ambil di Toko (Outlet KOPIKITA)" 
-                                    data-cost="0"
-                                    onchange="handleShippingChange(this)"
-                                    class="sr-only">
-                                <div class="flex items-center justify-between">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-10 h-10 rounded-lg bg-white border border-kopi-border flex items-center justify-center text-kopi-accent text-lg">
-                                            <i class="fa-solid fa-shop"></i>
-                                        </div>
-                                        <div>
-                                            <span class="font-bold text-sm text-kopi-dark block">Ambil di Outlet KOPIKITA</span>
-                                            <span class="text-xs text-stone-500">Ambil langsung pesanan di roastery kami</span>
-                                        </div>
-                                    </div>
-                                    <div class="text-right">
-                                        <span class="font-bold text-sm text-emerald-600">Rp 0 (Gratis)</span>
-                                    </div>
-                                </div>
-                            </label>
+                                    @if(!empty($option['note']))
+                                        <p class="mt-2 text-[11px] text-stone-500 flex items-start gap-1.5">
+                                            <i class="fa-solid fa-circle-info text-kopi-accent mt-0.5"></i>
+                                            <span>{{ $option['note'] }}</span>
+                                        </p>
+                                    @endif
+                                </label>
+                            @endforeach
                         </div>
                     </div>
 
@@ -449,7 +425,7 @@
                             @foreach($cart->items as $item)
                                 <div class="pt-3 flex gap-3 items-center">
                                     <div class="w-14 h-14 rounded-xl bg-stone-100 flex-shrink-0 overflow-hidden border border-stone-200">
-                                        <img src="{{ $item->product->main_image ?? 'https://lh3.googleusercontent.com/aida-public/AB6AXuATGtbnSxfLsQln4wTvabPloC7dU1Bc1O_IANC7MWZnp9-1Z3_8yopNzeVZ0sgW56Zqv3-OHcYNFEKMkGeUClH913mWlxXJSV0ZQZ3VV_8nZvQXKptBJ-LBWpiBwdHvkGEauWcBI4EIIFuW4cjxMwII3XAwdh6RY4UC17VpEHvxHDv9696BYENyyklBZTmHVZ5PyqYQUw-ScymAazPoj925z6vgpyUEdqkWstnS2dT8x4xevbqTNH8' }}" 
+                                        <img src="{{ $item->product->main_image_url ?? 'https://lh3.googleusercontent.com/aida-public/AB6AXuATGtbnSxfLsQln4wTvabPloC7dU1Bc1O_IANC7MWZnp9-1Z3_8yopNzeVZ0sgW56Zqv3-OHcYNFEKMkGeUClH913mWlxXJSV0ZQZ3VV_8nZvQXKptBJ-LBWpiBwdHvkGEauWcBI4EIIFuW4cjxMwII3XAwdh6RY4UC17VpEHvxHDv9696BYENyyklBZTmHVZ5PyqYQUw-ScymAazPoj925z6vgpyUEdqkWstnS2dT8x4xevbqTNH8' }}" 
                                              alt="{{ $item->product->name ?? 'Produk' }}" class="w-full h-full object-cover">
                                     </div>
                                     <div class="flex-1 min-w-0">
@@ -484,10 +460,10 @@
                                     @endif
                                 </span>
                             </div>
-                            @if($subtotal >= 150000)
+                            @if($subtotal >= $freeShippingMin)
                                 <div class="p-2 rounded-lg bg-emerald-50 text-[11px] text-emerald-700 flex items-center gap-1.5">
                                     <i class="fa-solid fa-circle-check"></i>
-                                    <span>Selamat! Anda mendapatkan promo <strong>Gratis Ongkir</strong> se-Indonesia.</span>
+                                    <span>Selamat! Anda dapat <strong>Gratis Ongkir</strong> untuk kurir reguler (JNE / J&amp;T / SiCepat).</span>
                                 </div>
                             @endif
                             <div class="flex justify-between text-base sm:text-lg font-bold text-kopi-dark pt-3 border-t border-kopi-border">

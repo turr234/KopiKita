@@ -84,8 +84,8 @@
                                     {{-- Gambar Bukti Transfer --}}
                                     <td class="text-center">
                                         @if ($item->proof_image)
-                                            <a href="{{ asset('storage/' . $item->proof_image) }}" target="_blank">
-                                                <img src="{{ asset('storage/' . $item->proof_image) }}"
+                                            <a href="{{ $item->proof_image_url }}" target="_blank">
+                                                <img src="{{ $item->proof_image_url }}"
                                                     alt="Bukti Transfer" class="rounded border object-fit-cover shadow-sm"
                                                     width="45" height="45" title="Klik untuk memperbesar">
                                             </a>

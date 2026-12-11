@@ -46,7 +46,7 @@
                     <label class="form-label fw-bold">Gambar Kategori</label>
                     @if($categories->image)
                         <div class="mb-2">
-                            <img src="{{ asset('storage/' . $categories->image) }}" alt="{{ $categories->name }}" class="img-thumbnail" style="max-height: 100px;">
+                            <img src="{{ $categories->image_url }}" alt="{{ $categories->name }}" class="img-thumbnail" style="max-height: 100px;">
                         </div>
                     @endif
                     <input type="file" name="image" class="form-control @error('image') is-invalid @enderror" accept="image/*">

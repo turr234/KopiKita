@@ -48,7 +48,7 @@
                     <label class="form-label fw-bold">Foto Lampiran Ulasan</label>
                     @if($review->image)
                         <div class="mb-2">
-                            <img src="{{ asset('storage/' . $review->image) }}" alt="Foto Ulasan" class="img-thumbnail" style="max-height: 100px;">
+                            <img src="{{ $review->image_url }}" alt="Foto Ulasan" class="img-thumbnail" style="max-height: 100px;">
                         </div>
                     @endif
                     <input type="file" name="image" class="form-control" accept="image/*">

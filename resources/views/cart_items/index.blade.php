@@ -56,7 +56,7 @@
                                 <td>
                                     <div class="d-flex align-items-center">
                                         @if(isset($item->product->main_image))
-                                            <img src="{{ asset('storage/' . $item->product->main_image) }}" 
+                                            <img src="{{ $item->product->main_image_url }}" 
                                                  alt="{{ $item->product->name }}" 
                                                  class="rounded-3 border object-fit-cover me-3" 
                                                  width="40" height="40">

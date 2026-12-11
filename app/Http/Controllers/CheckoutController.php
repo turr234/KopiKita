@@ -11,10 +11,12 @@ use App\Models\order_item;
 use App\Models\order_status_historie;
 use App\Models\product;
 use App\Models\store_setting;
+use App\Support\ShippingOptions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class CheckoutController extends Controller
 {
@@ -48,8 +50,18 @@ class CheckoutController extends Controller
             return $item->price * $item->quantity;
         });
 
-        // 3. Ketentuan Promo Ongkir: Gratis ongkir jika belanja >= Rp 150.000
-        $shippingCost = ($subtotal >= 150000) ? 0 : 15000;
+        // 3. Daftar kurir & ketentuan promo ongkir (gratis untuk kurir reguler jika belanja >= Rp 150.000)
+        $shippingOptions = ShippingOptions::all();
+
+        if (empty($shippingOptions)) {
+            return redirect()->route('landing_pages.index')
+                ->with('error', 'Belum ada metode pengiriman aktif. Silakan hubungi admin toko.');
+        }
+
+        $freeShippingMin = ShippingOptions::freeMinimum();
+        $defaultShippingMethod = ShippingOptions::normalize(old('shipping_method'))
+            ?? array_key_first($shippingOptions);
+        $shippingCost = ShippingOptions::cost($defaultShippingMethod, $subtotal);
         $total = $subtotal + $shippingCost;
 
         // 4. Ambil buku alamat tersimpan milik pengguna
@@ -67,6 +79,9 @@ class CheckoutController extends Controller
             'subtotal',
             'shippingCost',
             'total',
+            'shippingOptions',
+            'freeShippingMin',
+            'defaultShippingMethod',
             'addresses',
             'primaryAddress',
             'bankAccounts',
@@ -126,7 +141,7 @@ class CheckoutController extends Controller
             'village' => 'nullable|string|max:100',
             'postal_code' => 'nullable|string|max:10',
             'shipping_address' => 'required|string',
-            'shipping_method' => 'required|string|max:100',
+            'shipping_method' => ['required', 'string', 'max:100', Rule::in(ShippingOptions::allowedValues())],
             'payment_method' => 'required|string|max:50',
             'notes' => 'nullable|string|max:500',
             'address_id' => 'nullable|integer',
@@ -152,18 +167,9 @@ class CheckoutController extends Controller
                 return $item->price * $item->quantity;
             });
 
-            // Tentukan ongkir berdasarkan metode pengiriman
-            $shippingMethod = $request->shipping_method;
-            $shippingCost = 0;
-
-            if (str_contains(strtolower($shippingMethod), 'ambil di toko') || str_contains(strtolower($shippingMethod), 'pickup')) {
-                $shippingCost = 0;
-            } elseif (str_contains(strtolower($shippingMethod), 'instan') || str_contains(strtolower($shippingMethod), 'express')) {
-                $shippingCost = 25000;
-            } else {
-                // Reguler kurir: Gratis bila subtotal >= Rp 150.000
-                $shippingCost = ($subtotal >= 150000) ? 0 : 15000;
-            }
+            // Tentukan ongkir dari daftar kurir (dihitung ulang di server, bukan dari form)
+            $shippingMethod = ShippingOptions::label($request->shipping_method) ?? $request->shipping_method;
+            $shippingCost = ShippingOptions::cost($request->shipping_method, $subtotal);
 
             $discount = 0;
             $total = $subtotal + $shippingCost - $discount;

@@ -7,6 +7,7 @@ use App\Models\product_image;
 use App\Support\MediaUrl;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use App\Models\JenisProducts;
 
 class ProductController extends Controller
 {
@@ -28,7 +29,8 @@ class ProductController extends Controller
      */
     public function create()
     {
-        return view('products.create');
+        $jenisProducts = JenisProducts::all();
+        return view('products.create', compact('jenisProducts'));
     }
 
     /**
@@ -39,7 +41,7 @@ class ProductController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:150',
             'slug' => 'nullable|string|max:180',
-            'sku' => 'required|string|max:50',
+            'sku' => 'nullable|string|max:50',
             'description' => 'nullable|string',
             'detail' => 'nullable|string',
             'origin' => 'nullable|string|max:100',
@@ -50,6 +52,9 @@ class ProductController extends Controller
             'weight' => 'required|numeric|min:0',
             'main_image' => 'nullable|file|max:2048|mimes:jpeg,gif,png,jpg,webp',
             'main_image_url' => 'nullable|string|max:255',
+            'sold_count' => 'nullable|integer|min:0',
+            'grind_options'   => 'nullable|array',
+            'grind_options.*' => 'integer|exists:jenis_products,id',
             'is_featured' => 'required|boolean',
             'is_active' => 'required|boolean',
             'sold_count' => 'nullable|integer|min:0'
@@ -57,10 +62,9 @@ class ProductController extends Controller
 
         $data = [
             'name' => $validated['name'],
-            'slug' => !empty($validated['slug']) ? $validated['slug'] : Str::slug($validated['name']) . '-' . Str::lower(Str::random(4)),
-            'sku' => $validated['sku'],
             'description' => $validated['description'] ?? ($validated['detail'] ?? ''),
             'origin' => $validated['origin'] ?? null,
+            'grind_options' => implode(',', $validated['grind_options'] ?? []),
             'tasting_notes' => $validated['tasting_notes'] ?? null,
             'price' => $validated['price'],
             'discount_price' => $validated['discount_price'] ?? null,
@@ -101,7 +105,8 @@ class ProductController extends Controller
     public function edit($id)
     {
         $product = product::with('images')->findOrFail($id);
-        return view('products.edit', compact('product'));
+        $jenisProducts = JenisProducts::all();
+        return view('products.edit', compact('product', 'jenisProducts'));
     }
 
     /**
@@ -111,8 +116,8 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:150',
-            'slug' => 'required|string|max:180',
-            'sku' => 'required|string|max:50',
+            'slug' => 'nullable|string|max:180',
+            'sku'  => 'nullable|string|max:50',
             'description' => 'nullable|string',
             'detail' => 'nullable|string',
             'origin' => 'nullable|string|max:100',
@@ -125,15 +130,18 @@ class ProductController extends Controller
             'main_image_url' => 'nullable|string|max:255',
             'is_featured' => 'required|boolean',
             'is_active' => 'required|boolean',
-            'sold_count' => 'nullable|integer|min:0'
+            'sold_count' => 'nullable|integer|min:0',
+            'grind_options'   => 'nullable|array',
+            'grind_options.*' => 'integer|exists:jenis_products,id'
         ]);
 
         $product = product::findOrFail($id);
 
         $data = [
             'name' => $validated['name'],
-            'slug' => $validated['slug'],
-            'sku' => $validated['sku'],
+            'grind_options' => implode(',', $validated['grind_options'] ?? []),
+            'slug' => ($validated['slug'] ?? null) ?: $product->slug,
+            'sku'  => ($validated['sku']  ?? null) ?: $product->sku,
             'description' => $validated['description'] ?? ($validated['detail'] ?? $product->description),
             'origin' => $validated['origin'] ?? $product->origin,
             'tasting_notes' => $validated['tasting_notes'] ?? $product->tasting_notes,

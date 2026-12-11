@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Support\MediaUrl;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class product extends Model
 {
@@ -21,6 +22,7 @@ class product extends Model
         'discount_price',
         'stock',
         'weight',
+        'grind_options',
         'main_image',
         'is_featured',
         'is_active',
@@ -52,5 +54,45 @@ class product extends Model
         }
 
         return null;
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (product $p) {
+            $p->slug = filled($p->slug) ? Str::slug($p->slug) : static::uniqueSlug($p->name);
+            $p->sku  = filled($p->sku)  ? $p->sku        : static::uniqueSku();
+        });
+
+        static::updating(function (product $p) {
+            if (blank($p->slug)) {
+                $p->slug = static::uniqueSlug($p->name);
+            }
+        });
+    }
+
+    private static function uniqueSlug(string $name): string
+    {
+        $base = Str::slug($name) ?: 'produk';
+        $slug = $base;
+        $n = 2;
+        while (static::where('slug', $slug)->exists()) {
+            $slug = $base . '-' . $n++;
+        }
+        return $slug;
+    }
+
+    private static function uniqueSku(): string
+    {
+        $next = (int) static::max('id') + 1;
+        do {
+            $sku = 'KPK-' . strtoupper(Str::random(3)) . '-' . str_pad((string) $next++, 3, '0', STR_PAD_LEFT);
+        } while (static::where('sku', $sku)->exists());
+        return $sku;
+    }
+
+    public function getGrindIdsAttribute(): array
+    {
+        $ids = array_values(array_filter(array_map('intval', explode(',', (string) $this->grind_options))));
+        return $ids ?: \App\Models\JenisProducts::orderBy('id')->pluck('id')->all();
     }
 }
